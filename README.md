@@ -1,6 +1,6 @@
 # Blog Application
 
-[![CI](https://github.com/AlAshutosh/Blog-Application/actions/workflows/ci.yml/badge.svg)](https://github.com/AlAshutosh/Blog-Application/actions/workflows/ci.yml)
+[![CI](https://github.com/Ashutosh-Gupta84/Blog-Application/actions/workflows/ci.yml/badge.svg)](https://github.com/Ashutosh-Gupta84/Blog-Application/actions/workflows/ci.yml)
 
 A blog management web app built with **Spring Boot, Spring Security, Thymeleaf and MySQL**.
 Users sign up, log in, and manage their own blogs. Each user also gets a report of the
@@ -31,7 +31,7 @@ top 5 words they use most often.
 
 1. Clone the repository:
    ```bash
-   git clone https://github.com/AlAshutosh/Blog-Application.git
+   git clone https://github.com/Ashutosh-Gupta84/Blog-Application.git
    cd Blog-Application
    ```
 2. Create the database. The tables are created automatically on first run:
