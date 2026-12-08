@@ -12,7 +12,9 @@ top 5 words they use most often.
 - **Personal dashboard** that lists only your own blogs, newest first.
 - **Create, edit and delete** blogs. You can only change blogs you wrote.
 - **Word-frequency report** of the top 5 words across your blogs.
+- **Role-based access**: `USER` and `ADMIN` roles. Admins get an admin panel listing every blog and user, and can remove any blog for moderation.
 - **CSRF protection** on every form.
+- **Integration tests** (MockMvc with an in-memory H2 database) for login, password hashing, ownership rules, CSRF and admin access.
 
 ## Tech stack
 
@@ -40,6 +42,7 @@ top 5 words they use most often.
    ```bash
    export DB_USERNAME=root          # optional, defaults to root
    export DB_PASSWORD=your-password
+   export ADMIN_USERNAMES=yourname  # optional: these usernames get the ADMIN role
    ```
 4. Start the app:
    ```bash
@@ -60,15 +63,23 @@ top 5 words they use most often.
 | `/blogs/{id}/update` | POST | Save changes (owner only) |
 | `/blogs/{id}/delete` | POST | Delete a blog (owner only) |
 | `/report` | GET | Your top 5 words |
+| `/admin` | GET | Admin panel: all blogs and users (ADMIN only) |
+| `/admin/blogs/{id}/delete` | POST | Remove any blog (ADMIN only) |
 
 Every page except sign-up and login requires you to be logged in.
+
+## Tests
+
+```bash
+./mvnw verify   # uses an in-memory H2 database, so no MySQL is needed
+```
 
 ## Project structure
 
 ```
 src/main/java/com/ashutosh/BlogApp
-├── config/        SecurityConfig: login, logout, BCrypt, access rules
-├── controllers/   Auth, Blog and Report controllers
+├── config/        SecurityConfig (login, BCrypt, roles), AdminBootstrap
+├── controllers/   Auth, Blog, Report and Admin controllers
 ├── dto/           BlogRequest form object
 ├── entity/        User, Blog (JPA entities)
 ├── repository/    Spring Data repositories

@@ -24,4 +24,12 @@ public class User {
     // BCrypt hash, never the plain-text password
     @Column(nullable = false)
     private String password;
+
+    // USER or ADMIN (older rows without a role count as USER)
+    @Column(length = 20)
+    private String role;
+
+    public String effectiveRole() {
+        return role == null ? "USER" : role;
+    }
 }

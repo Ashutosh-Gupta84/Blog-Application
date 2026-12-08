@@ -9,4 +9,8 @@ import java.util.List;
 @Repository
 public interface BlogRepository extends JpaRepository<Blog, Long> {
     List<Blog> findByUserUsernameOrderByIdDesc(String username);
+
+    List<Blog> findAllByOrderByIdDesc();
+
+    long countByUserUsername(String username);
 }

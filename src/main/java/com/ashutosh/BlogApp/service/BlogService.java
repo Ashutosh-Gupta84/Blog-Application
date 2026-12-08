@@ -29,6 +29,22 @@ public class BlogService {
         return blogRepository.findByUserUsernameOrderByIdDesc(username);
     }
 
+    /** Every blog on the site, newest first (admin only). */
+    public List<Blog> getAllBlogs() {
+        return blogRepository.findAllByOrderByIdDesc();
+    }
+
+    /** Admins can remove any blog, for moderation. */
+    public void deleteAnyBlog(Long id) {
+        Blog blog = blogRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Blog not found"));
+        blogRepository.delete(blog);
+    }
+
+    public long countBlogsOf(String username) {
+        return blogRepository.countByUserUsername(username);
+    }
+
     /** Returns the blog if it exists and belongs to the user; 404 or 403 otherwise. */
     public Blog getOwnedBlog(Long id, String username) {
         Blog blog = blogRepository.findById(id)

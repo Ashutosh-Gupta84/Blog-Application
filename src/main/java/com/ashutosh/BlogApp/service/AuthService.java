@@ -2,8 +2,13 @@ package com.ashutosh.BlogApp.service;
 
 import com.ashutosh.BlogApp.entity.User;
 import com.ashutosh.BlogApp.repository.UserRepository;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+
+import java.util.Arrays;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Service
 public class AuthService {
@@ -12,10 +17,20 @@ public class AuthService {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final Set<String> adminUsernames;
 
-    public AuthService(UserRepository userRepository, PasswordEncoder passwordEncoder) {
+    public AuthService(UserRepository userRepository, PasswordEncoder passwordEncoder,
+                       @Value("${app.admin-usernames:}") String adminUsernames) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
+        this.adminUsernames = Arrays.stream(adminUsernames.split(","))
+                .map(String::trim)
+                .filter(name -> !name.isEmpty())
+                .collect(Collectors.toSet());
+    }
+
+    public boolean isConfiguredAdmin(String username) {
+        return adminUsernames.contains(username);
     }
 
     /**
@@ -40,6 +55,7 @@ public class AuthService {
         User user = new User();
         user.setUsername(name);
         user.setPassword(passwordEncoder.encode(rawPassword));
+        user.setRole(isConfiguredAdmin(name) ? "ADMIN" : "USER");
         userRepository.save(user);
     }
 }

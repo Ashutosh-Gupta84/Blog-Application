@@ -12,6 +12,6 @@ jobs:
           distribution: temurin
           java-version: '17'
           cache: maven
-      - name: Compile and package
-        # Tests need a live MySQL database, so CI checks that the app compiles and packages.
-        run: ./mvnw -B package -DskipTests
+      - name: Build and run all tests
+        # Tests use an in-memory H2 database, so no MySQL is needed.
+        run: ./mvnw -B verify
