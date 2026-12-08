@@ -1,40 +1,58 @@
 package com.ashutosh.BlogApp.config;
 
+import com.ashutosh.BlogApp.repository.UserRepository;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
+import org.springframework.security.core.userdetails.User;
+import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {
+
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
-                .csrf(AbstractHttpConfigurer::disable) // Disable CSRF protection for testing
+                // CSRF protection stays enabled; Thymeleaf th:action forms include the token automatically.
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/auth/**").permitAll() // Allow signup/login
-                        .requestMatchers("/blogs/**").permitAll() // Allow all blog-related endpoints
-                        .requestMatchers("/report/**").permitAll() // Allow access to report endpoints
-                        .anyRequest().permitAll() // Allow all other requests without authentication
+                        .requestMatchers("/auth/**", "/css/**", "/js/**", "/images/**", "/error").permitAll()
+                        .anyRequest().authenticated()
                 )
                 .formLogin(form -> form
-                        .loginPage("/auth/login") // Custom login page
-                        .loginProcessingUrl("/auth/login") // POST endpoint to process login form submission
-                        .defaultSuccessUrl("/blogs/dashboard", true) // Redirect to dashboard on successful login
-                        .failureUrl("/auth/login?error=true") // Redirect back to login on failure
+                        .loginPage("/auth/login")
+                        .loginProcessingUrl("/auth/login")
+                        .defaultSuccessUrl("/blogs/dashboard", true)
+                        .failureUrl("/auth/login?error=true")
                         .permitAll()
                 )
                 .logout(logout -> logout
-                        .logoutUrl("/logout") // Custom logout endpoint
-                        .logoutSuccessUrl("/auth/login") // Redirect to login page after logout
-                        .invalidateHttpSession(true) // Invalidate session on logout
-                        .deleteCookies("JSESSIONID") // Delete session cookie
+                        .logoutUrl("/logout")
+                        .logoutSuccessUrl("/auth/login?logout=true")
+                        .invalidateHttpSession(true)
+                        .deleteCookies("JSESSIONID")
                         .permitAll()
                 );
-
         return http.build();
+    }
+
+    @Bean
+    public PasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder();
+    }
+
+    @Bean
+    public UserDetailsService userDetailsService(UserRepository userRepository) {
+        return username -> userRepository.findByUsername(username)
+                .map(user -> User.withUsername(user.getUsername())
+                        .password(user.getPassword())
+                        .roles("USER")
+                        .build())
+                .orElseThrow(() -> new UsernameNotFoundException("User not found: " + username));
     }
 }

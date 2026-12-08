@@ -64,12 +64,12 @@
 <body>
 <div class="container">
     <h1>Signup</h1>
-    <form action="/auth/signup" method="post">
+    <form th:action="@{/auth/signup}" method="post">
         <label for="username">Username:</label>
-        <input type="text" id="username" name="username" placeholder="Enter your username" required><br>
+        <input type="text" id="username" name="username" placeholder="Enter your username" th:value="${username}" required><br>
 
         <label for="password">Password:</label>
-        <input type="password" id="password" name="password" placeholder="Enter your password" required><br>
+        <input type="password" id="password" name="password" placeholder="At least 6 characters" minlength="6" required><br>
 
         <label for="confirm-password">Confirm Password:</label>
         <input type="password" id="confirm-password" name="confirm-password" placeholder="Confirm your password" required><br>
@@ -85,7 +85,7 @@
         <p th:text="${error}"></p>
     </div>
 
-    <p>Already have an account? <a href="/auth/login">Login here</a></p>
+    <p>Already have an account? <a th:href="@{/auth/login}">Login here</a></p>
 </div>
 </body>
 </html>

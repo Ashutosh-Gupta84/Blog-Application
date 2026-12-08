@@ -1,16 +1,12 @@
 package com.ashutosh.BlogApp.controllers;
 
-import com.ashutosh.BlogApp.entity.User;
 import com.ashutosh.BlogApp.service.AuthService;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.*;
-
-import java.util.ArrayList;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
 @Controller
 @RequestMapping("/auth")
@@ -18,57 +14,33 @@ public class AuthController {
 
     private final AuthService authService;
 
-    @Autowired
     public AuthController(AuthService authService) {
         this.authService = authService;
     }
 
     @GetMapping("/signup")
     public String showSignupPage() {
-        return "signup"; // Maps to signup.html
+        return "signup";
     }
 
     @PostMapping("/signup")
-    public String signup(@ModelAttribute User user, Model model) {
+    public String signup(@RequestParam String username,
+                         @RequestParam String password,
+                         @RequestParam("confirm-password") String confirmPassword,
+                         Model model) {
         try {
-            authService.registerUser (user);
-            // Redirect to login page with a success message
+            authService.registerUser(username, password, confirmPassword);
             return "redirect:/auth/login?success=true";
-        } catch (Exception e) {
-            model.addAttribute("error", "Error: " + e.getMessage());
-            return "signup"; // Stay on the signup page with the error message
+        } catch (IllegalArgumentException e) {
+            model.addAttribute("error", e.getMessage());
+            model.addAttribute("username", username);
+            return "signup";
         }
     }
 
-    // Show login page and handle success message if present
+    // POST /auth/login is handled by Spring Security's form login (see SecurityConfig).
     @GetMapping("/login")
-    public String showLoginPage(@RequestParam(value = "success", required = false) String success, Model model) {
-        if (success != null) {
-            model.addAttribute("success", "Signup successful! Please log in.");
-        }
+    public String showLoginPage() {
         return "login";
-    }
-
-    @PostMapping("/login")
-    public String login(@RequestParam String username, @RequestParam String password, Model model) {
-        System.out.println(username);
-        System.out.println(password);
-        User user = authService.authenticate(username, password);
-
-
-        if (user != null) {
-            System.out.println("UserNameDB: "+user.getUsername());
-            System.out.println("PasswordDB: "+user.getPassword());
-            System.out.println("IdDB: "+user.getId());
-            // Set authentication manually in SecurityContextHolder
-            Authentication auth = new UsernamePasswordAuthenticationToken(user.getUsername(), null, new ArrayList<>());
-            SecurityContextHolder.getContext().setAuthentication(auth);
-
-            // Redirect to the dashboard on successful login
-            return "redirect:/blogs/dashboard";
-        } else {
-            model.addAttribute("error", "Invalid credentials! Please try again.");
-            return "login"; // Stay on the login page and show an error message
-        }
     }
 }

@@ -1,75 +1,77 @@
-<h1>Blog Application</h1>
-This is a blog management application built with Spring Boot and MySQL. It allows users to create, update, delete, and fetch blogs, as well as generate reports based on the most frequently used words in blogs created by the user.<br>
-<h2>Features</h2>
-Login: Allows users to authenticate.<br>
-Create Blog: Allows users to create a new blog.<br>
-Fetch Blog: Retrieves blogs associated with a user by userId.<br>
-Update Blog: Updates an existing blog.<br>
-Delete Blog: Deletes an existing blog by blogId.<br>
-Generate Report: Generates a report with the top 5 most frequently used words from all blogs created by the user.<br>
-<h2>Technologies Used</h2>
-Spring Boot: A Java-based framework to build and run the application.<br>
-MySQL: Used to store user and blog data.<br>
-Thymeleaf: Used to render HTML templates for the UI.<br>
-<h2>Prerequisites</h2>
-Java 11 or higher<br>
-MySQL Database<br>
-Maven or Gradle<br>
-<h3>1. Clone the Repository</h3>
-bash<br>
-git clone https://github.com/AlAshutosh/Blog-Application.git<br>
-<h3>2. Configure MySQL Database</h3>
-Create a new database in MySQL named blogd.<br>
-Create the necessary tables for User and Blog.<br>
-You can refer to the application.properties file for connection details.<br>
-<h3>3.Setup Application Properties</h3>
-In the src/main/resources/application.properties file, configure your database connection:<br>
-spring.datasource.url=jdbc:mysql://localhost:3306/databasename <br>
-spring.datasource.username=root <br>
-spring.datasource.password=yourpassword <br>
-spring.jpa.hibernate.ddl-auto=update <br>
-spring.datasource.driver-class-name=com.mysql.cj.jdbc.Driver <br>
-<h3>4. Build and Run the Application</h3> 
-To build and run the Spring Boot application, execute the following commands:
+# Blog Application
 
-bash mvn clean install mvn spring-boot:run The application will start on localhost:8081.<br>
+A blog management web app built with **Spring Boot, Spring Security, Thymeleaf and MySQL**.
+Users sign up, log in, and manage their own blogs. Each user also gets a report of the
+top 5 words they use most often.
 
-<h2>API Endpoints</h2>
+## Features
 
-1. SignUp URL:(http://localhost:8081/auth/signup)<br>
-Method: POST <br>
-Description: SignUp a user by username and password.<br>
-Request Body:
-json Copy Edit { "username": "your-username", "password": "your-password" } <br>
+- **Sign up and log in.** Passwords are hashed with BCrypt. Login and logout use Spring Security sessions.
+- **Personal dashboard** that lists only your own blogs, newest first.
+- **Create, edit and delete** blogs. You can only change blogs you wrote.
+- **Word-frequency report** of the top 5 words across your blogs.
+- **CSRF protection** on every form.
 
-2. Login URL:(http://localhost:8081/auth/login) <br>
-Method: POST <br>
-Description: Authenticates a user by username and password.<br> 
-Request Body:
-json Copy Edit { "username": "your-username", "password": "your-password" } <br>
+## Tech stack
 
-3. Create a Blog URL:(http://localhost:8081/blogs/create)<br> 
-Method: POST <br>
-Description: Creates a new blog. <br>
-Request Body:
-json Copy Edit { "title": "Your Blog Title", "body": "Your Blog Content" } <br>
+| Layer | Technology |
+|---|---|
+| Backend | Java 17, Spring Boot 3, Spring Security, Spring Data JPA |
+| Views | Thymeleaf |
+| Database | MySQL |
+| Build | Maven (wrapper included) |
 
-4. Fetch a Blog by User URL:(http://localhost:8081/blogs/dashboard)<br>
-Method: GET <br>
-Description: Retrieves all blogs for a specific user by userId.<br>
+## Running locally
 
-5. Update a Blog URL:(http://localhost:8081/blogs/{blogId}/edit) <br>
-Method: PUT <br>
-Description: Updates an existing blog. <br>
-Request Body:
-json Copy Edit { "title": "Updated Blog Title", "body": "Updated Blog Content" } <br>
+**Prerequisites:** Java 17 or newer, and MySQL running on `localhost:3306`.
 
-6. Delete a Blog URL: /blogs/delete/{blogId} <br>
-Method: DELETE <br>
-Description: Deletes a blog by blogId.<br>
+1. Clone the repository:
+   ```bash
+   git clone https://github.com/AlAshutosh/Blog-Application.git
+   cd Blog-Application
+   ```
+2. Create the database. The tables are created automatically on first run:
+   ```sql
+   CREATE DATABASE blogd;
+   ```
+3. Provide your database credentials as environment variables. They are not stored in the code:
+   ```bash
+   export DB_USERNAME=root          # optional, defaults to root
+   export DB_PASSWORD=your-password
+   ```
+4. Start the app:
+   ```bash
+   ./mvnw spring-boot:run
+   ```
+5. Open http://localhost:8081/auth/signup, create an account, then log in.
 
-7. Generate Report URL:(http://localhost:8081/report) <br>
-Method: GET <br>
-Description: Generates a report showing the top 5 most frequently used words in blogs for a specific user.<br>
-<h2>UI </h2>
-The front-end for interacting with the API can be built using HTML, Thymeleaf.<br>
+## Pages
+
+| URL | Method | Description |
+|---|---|---|
+| `/auth/signup` | GET / POST | Sign-up form |
+| `/auth/login` | GET / POST | Login form (POST is handled by Spring Security) |
+| `/logout` | POST | Log out |
+| `/blogs/dashboard` | GET | Your blogs |
+| `/blogs/create` | GET / POST | Write a new blog |
+| `/blogs/{id}/edit` | GET | Edit form (owner only) |
+| `/blogs/{id}/update` | POST | Save changes (owner only) |
+| `/blogs/{id}/delete` | POST | Delete a blog (owner only) |
+| `/report` | GET | Your top 5 words |
+
+Every page except sign-up and login requires you to be logged in.
+
+## Project structure
+
+```
+src/main/java/com/ashutosh/BlogApp
+├── config/        SecurityConfig: login, logout, BCrypt, access rules
+├── controllers/   Auth, Blog and Report controllers
+├── dto/           BlogRequest form object
+├── entity/        User, Blog (JPA entities)
+├── repository/    Spring Data repositories
+└── service/       Business logic (auth, blogs, report)
+```
+
+> **Upgrading from an older version?** Earlier versions stored passwords in plain text.
+> Those accounts can't log in any more. Sign up again, or clear the `users` table.

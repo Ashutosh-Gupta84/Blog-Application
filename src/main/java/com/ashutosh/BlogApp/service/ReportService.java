@@ -2,44 +2,44 @@ package com.ashutosh.BlogApp.service;
 
 import com.ashutosh.BlogApp.entity.Blog;
 import com.ashutosh.BlogApp.repository.BlogRepository;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.util.*;
+import java.util.Arrays;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 @Service
 public class ReportService {
 
+    private static final int TOP_N = 5;
+
     private final BlogRepository blogRepository;
 
-    @Autowired
     public ReportService(BlogRepository blogRepository) {
         this.blogRepository = blogRepository;
     }
 
-    // Method to get top 5 frequent words from all blogs
-    public Map<String, Long> getTopFrequentWords() {
-        // Fetch all blogs
-        List<Blog> allBlogs = blogRepository.findAll();
-
-        String allContent = allBlogs.stream()
-                .map(Blog::getBody) // Use the `getBody()` method from Blog entity
-                .filter(Objects::nonNull) // Exclude null bodies
+    /** Top 5 most frequent words (longer than 2 letters) across the given user's blogs. */
+    public Map<String, Long> getTopFrequentWords(String username) {
+        String allContent = blogRepository.findByUserUsernameOrderByIdDesc(username).stream()
+                .map(Blog::getBody)
+                .filter(Objects::nonNull)
                 .collect(Collectors.joining(" "));
 
-        Map<String, Long> wordFrequency = Arrays.stream(allContent.split("\\s+")) // Split by spaces
-                .map(String::toLowerCase) // Convert to lowercase for consistent counting
-                .filter(word -> word.length() > 2) // Exclude short words like "a", "is"
+        Map<String, Long> wordFrequency = Arrays.stream(allContent.toLowerCase().split("[^\\p{L}\\p{N}']+"))
+                .filter(word -> word.length() > 2)
                 .collect(Collectors.groupingBy(word -> word, Collectors.counting()));
 
         return wordFrequency.entrySet().stream()
-                .sorted((a, b) -> b.getValue().compareTo(a.getValue()))
-                .limit(5)
+                .sorted(Map.Entry.<String, Long>comparingByValue().reversed()
+                        .thenComparing(Map.Entry.<String, Long>comparingByKey()))
+                .limit(TOP_N)
                 .collect(Collectors.toMap(
                         Map.Entry::getKey,
                         Map.Entry::getValue,
-                        (e1, e2) -> e1,
+                        (a, b) -> a,
                         LinkedHashMap::new
                 ));
     }

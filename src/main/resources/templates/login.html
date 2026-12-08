@@ -88,7 +88,7 @@
 <body>
 <div class="container">
     <h1>Login</h1>
-    <form action="/auth/login" method="post">
+    <form th:action="@{/auth/login}" method="post">
         <label for="username">Username:</label>
         <input type="text" id="username" name="username" placeholder="Enter your username" required>
 
@@ -108,6 +108,8 @@
     <div th:if="${param.logout}" class="message logout">
         <p>You have been logged out successfully!</p>
     </div>
+
+    <p class="message">New here? <a th:href="@{/auth/signup}">Create an account</a></p>
 </div>
 </body>
 </html>

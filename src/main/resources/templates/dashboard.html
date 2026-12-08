@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.w3.org/1999/xhtml">
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -68,6 +68,47 @@
       font-weight: 500;
       transition: color 0.2s ease;
     }
+    .actions form {
+      margin: 0;
+    }
+    .actions button {
+      background: none;
+      border: none;
+      padding: 0;
+      font: inherit;
+      font-size: 14px;
+      font-weight: 500;
+      color: #e74c3c;
+      cursor: pointer;
+    }
+    .actions button:hover {
+      color: #c0392b;
+      text-decoration: underline;
+    }
+    .flash {
+      background: #e8f8f5;
+      color: #16a085;
+      padding: 10px 20px;
+      border-radius: 8px;
+      margin-bottom: 15px;
+    }
+    .empty {
+      color: #7f8c8d;
+    }
+    .links form {
+      display: inline;
+    }
+    .links button {
+      margin: 10px 10px 0;
+      padding: 12px 20px;
+      background-color: #95a5a6;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 500;
+      cursor: pointer;
+    }
     .actions a:hover {
       color: #c0392b;
       text-decoration: underline;
@@ -106,15 +147,20 @@
   </style>
 </head>
 <body>
-<h1>Welcome to Your Dashboard</h1>
+<h1>Welcome, <span th:text="${username}">user</span></h1>
 <h2>Your Blogs</h2>
+<div class="flash" th:if="${message}" th:text="${message}">Saved.</div>
+<p class="empty" th:if="${#lists.isEmpty(blogs)}">You haven't written any blogs yet.</p>
 <ul>
   <li th:each="blog : ${blogs}">
     <span th:text="${blog.title}">Sample Blog Title</span>
     <div class="blog-body" th:text="${blog.body}">Sample blog content goes here...</div>
     <div class="actions">
       <a th:href="@{/blogs/{id}/edit(id=${blog.id})}">[Update]</a>
-      <a th:href="@{/blogs/{id}/delete(id=${blog.id})}" style="color: #e74c3c;">[Delete]</a>
+      <form th:action="@{/blogs/{id}/delete(id=${blog.id})}" method="post"
+            onsubmit="return confirm('Delete this blog?');">
+        <button type="submit">[Delete]</button>
+      </form>
     </div>
   </li>
 </ul>
@@ -122,7 +168,9 @@
 <div class="links">
   <a th:href="@{/blogs/create}">Create New Blog</a>
   <a th:href="@{/report}">Generate Report</a>
-  <a th:href="@{/auth/login}">Logout</a>
+  <form th:action="@{/logout}" method="post">
+    <button type="submit">Logout</button>
+  </form>
 </div>
 </body>
 </html>

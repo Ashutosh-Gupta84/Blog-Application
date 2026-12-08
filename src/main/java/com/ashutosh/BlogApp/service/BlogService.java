@@ -1,59 +1,73 @@
 package com.ashutosh.BlogApp.service;
 
+import com.ashutosh.BlogApp.dto.BlogRequest;
 import com.ashutosh.BlogApp.entity.Blog;
 import com.ashutosh.BlogApp.entity.User;
 import com.ashutosh.BlogApp.repository.BlogRepository;
-import org.springframework.beans.factory.annotation.Autowired;
+import com.ashutosh.BlogApp.repository.UserRepository;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
 @Service
 public class BlogService {
 
+    private static final int MAX_BODY_LENGTH = 5000;
+
     private final BlogRepository blogRepository;
+    private final UserRepository userRepository;
 
-    @Autowired
-    public BlogService(BlogRepository blogRepository) {
+    public BlogService(BlogRepository blogRepository, UserRepository userRepository) {
         this.blogRepository = blogRepository;
+        this.userRepository = userRepository;
     }
 
-    // Fetch all blogs
-    public List<Blog> getAllBlogs() {
-        return blogRepository.findAll(); // Fetch all blogs from the repository
+    /** Blogs written by the given user, newest first. */
+    public List<Blog> getBlogsForUser(String username) {
+        return blogRepository.findByUserUsernameOrderByIdDesc(username);
     }
 
-    // Fetch a blog by its ID
-    public Blog getBlogById(Long id) {
-        return blogRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Blog not found with ID: " + id));
+    /** Returns the blog if it exists and belongs to the user; 404 or 403 otherwise. */
+    public Blog getOwnedBlog(Long id, String username) {
+        Blog blog = blogRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Blog not found"));
+        if (!blog.getUser().getUsername().equals(username)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "You can only change your own blogs");
+        }
+        return blog;
     }
 
-//    // Create a new blog (without user association)
-//    public void createBlog(Blog blog, Long userId) {
-//        // Set the default user ID (1L) for the blog
-//        blog.setUser (new User(1L)); // Assuming you have a User entity with an ID of 1
-//        blogRepository.save(blog); // Save the blog to the database
-//    }
+    public void createBlog(BlogRequest request, String username) {
+        User user = userRepository.findByUsername(username)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Unknown user"));
 
-    // BlogService.java
-    public void createBlog(Blog blog) {
-        // Set the default user ID (1L) for the blog
-        User defaultUser = new User();
-        defaultUser.setId(1L); // Assuming you have a User entity with an ID of 1
-        blog.setUser(defaultUser); // Associate the blog with the default user
-        blogRepository.save(blog); // Save the blog to the database
-    }
-
-    // Update an existing blog
-    public void updateBlog(Long id, Blog updatedBlog) {
-        Blog blog = getBlogById(id); // Fetch the blog by its ID
-        blog.setBody(updatedBlog.getBody());
+        Blog blog = new Blog();
+        blog.setTitle(requireText(request.getTitle(), "Title", 255));
+        blog.setBody(requireText(request.getBody(), "Body", MAX_BODY_LENGTH));
+        blog.setUser(user);
         blogRepository.save(blog);
     }
 
-    // Delete a blog by its ID
-    public void deleteBlog(Long id) {
-        blogRepository.deleteById(id);
+    public void updateBlog(Long id, String body, String username) {
+        Blog blog = getOwnedBlog(id, username);
+        blog.setBody(requireText(body, "Body", MAX_BODY_LENGTH));
+        blogRepository.save(blog);
+    }
+
+    public void deleteBlog(Long id, String username) {
+        blogRepository.delete(getOwnedBlog(id, username));
+    }
+
+    private static String requireText(String value, String field, int maxLength) {
+        String text = value == null ? "" : value.trim();
+        if (text.isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, field + " is required");
+        }
+        if (text.length() > maxLength) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, field + " must be at most " + maxLength + " characters");
+        }
+        return text;
     }
 }

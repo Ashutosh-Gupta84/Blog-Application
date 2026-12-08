@@ -85,11 +85,11 @@
 <body>
 <h1>Edit Blog</h1>
 <form th:action="@{/blogs/{id}/update(id=${blog.id})}" method="post">
-    <label for="title">Title</label>
+    <label>Title</label>
     <div class="title" th:text="${blog.title}">Sample Blog Title</div>
 
     <label for="body">Edit Body</label>
-    <textarea id="body" name="body" required th:text="${blog.body}">Sample blog content goes here...</textarea>
+    <textarea id="body" name="body" maxlength="5000" required th:text="${blog.body}">Sample blog content goes here...</textarea>
 
     <button type="submit">Save</button>
 </form>

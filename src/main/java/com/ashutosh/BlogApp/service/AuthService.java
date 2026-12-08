@@ -2,46 +2,44 @@ package com.ashutosh.BlogApp.service;
 
 import com.ashutosh.BlogApp.entity.User;
 import com.ashutosh.BlogApp.repository.UserRepository;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-
-import java.util.Optional;
 
 @Service
 public class AuthService {
 
+    private static final int MIN_PASSWORD_LENGTH = 6;
+
     private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
 
-    @Autowired
-    public AuthService(UserRepository userRepository) {
+    public AuthService(UserRepository userRepository, PasswordEncoder passwordEncoder) {
         this.userRepository = userRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
-    public void registerUser (User user) {
-        // Check if the username is already taken
-        if (userRepository.findByUsername(user.getUsername()).isPresent()) {
-            throw new RuntimeException("Username is already taken!");
+    /**
+     * Registers a new user with a BCrypt-hashed password.
+     * Login itself is handled by Spring Security (see SecurityConfig).
+     */
+    public void registerUser(String username, String rawPassword, String confirmPassword) {
+        String name = username == null ? "" : username.trim();
+        if (name.isEmpty()) {
+            throw new IllegalArgumentException("Username is required.");
+        }
+        if (rawPassword == null || rawPassword.length() < MIN_PASSWORD_LENGTH) {
+            throw new IllegalArgumentException("Password must be at least " + MIN_PASSWORD_LENGTH + " characters.");
+        }
+        if (!rawPassword.equals(confirmPassword)) {
+            throw new IllegalArgumentException("Passwords do not match.");
+        }
+        if (userRepository.findByUsername(name).isPresent()) {
+            throw new IllegalArgumentException("Username is already taken.");
         }
 
-        // Store the password as plain text (no encoding)
+        User user = new User();
+        user.setUsername(name);
+        user.setPassword(passwordEncoder.encode(rawPassword));
         userRepository.save(user);
-    }
-
-    public User authenticate(String username, String rawPassword) {
-        System.out.println(username);
-        System.out.println(rawPassword);
-        Optional<User> userOptional = userRepository.findByUsername(username);
-        if (userOptional.isPresent()) {
-            User user = userOptional.get();
-            System.out.println("UserNameDB: "+user.getUsername());
-            System.out.println("PasswordDB: "+user.getPassword());
-            System.out.println("IdDB: "+user.getId());
-
-            // Compare the raw password directly
-            if (rawPassword.equals(user.getPassword())) {
-                return user;
-            }
-        }
-        return null;
     }
 }
