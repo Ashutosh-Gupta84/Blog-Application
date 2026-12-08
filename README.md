@@ -88,3 +88,7 @@ src/main/java/com/ashutosh/BlogApp
 
 > **Upgrading from an older version?** Earlier versions stored passwords in plain text.
 > Those accounts can't log in any more. Sign up again, or clear the `users` table.
+
+## License
+
+[MIT](LICENSE)
