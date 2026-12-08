@@ -1,5 +1,7 @@
 # Blog Application
 
+[![CI](https://github.com/AlAshutosh/Blog-Application/actions/workflows/ci.yml/badge.svg)](https://github.com/AlAshutosh/Blog-Application/actions/workflows/ci.yml)
+
 A blog management web app built with **Spring Boot, Spring Security, Thymeleaf and MySQL**.
 Users sign up, log in, and manage their own blogs. Each user also gets a report of the
 top 5 words they use most often.
