@@ -133,4 +133,12 @@ class BlogSecurityTests {
         Map<String, Long> report = reportService.getTopFrequentWords("alice");
         assertThat(report).containsEntry("spring", 3L).doesNotContainKey("django");
     }
+
+    @Test
+    void reportIgnoresCommonWords() {
+        blogOf("alice", "A", "The cache and the queue and the cache");
+        Map<String, Long> report = reportService.getTopFrequentWords("alice");
+        assertThat(report).containsEntry("cache", 2L).containsKey("queue")
+                .doesNotContainKeys("the", "and");
+    }
 }

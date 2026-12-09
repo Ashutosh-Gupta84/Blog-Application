@@ -1,80 +1,31 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.w3.org/1999/xhtml">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Word Frequency Report</title>
-  <style>
-    body {
-      font-family: Arial, sans-serif;
-      background-color: #f7f9fc;
-      margin: 0;
-      padding: 0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 20px;
-    }
-    h1 {
-      font-size: 24px;
-      color: #333;
-      margin-bottom: 20px;
-    }
-    table {
-      width: 100%;
-      max-width: 600px;
-      border-collapse: collapse;
-      margin-bottom: 20px;
-      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
-    }
-    th, td {
-      border: 1px solid #ddd;
-      text-align: left;
-      padding: 10px;
-    }
-    th {
-      background-color: #4CAF50;
-      color: white;
-      text-align: center;
-    }
-    tr:nth-child(even) {
-      background-color: #f2f2f2;
-    }
-    tr:hover {
-      background-color: #e9f5e9;
-    }
-    td {
-      text-align: center;
-    }
-    a {
-      text-decoration: none;
-      color: #4CAF50;
-      font-size: 16px;
-    }
-    a:hover {
-      text-decoration: underline;
-    }
-  </style>
-</head>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Word report')}"></head>
 <body>
-<h1>Your Top 5 Words</h1>
-<p th:if="${#maps.isEmpty(report)}">Write some blogs to see your report.</p>
-<table>
-  <thead>
-  <tr>
-    <th>Rank</th>
-    <th>Word</th>
-    <th>Frequency</th>
-  </tr>
-  </thead>
-  <tbody>
-  <tr th:each="entry, iterStat : ${report}">
-    <td th:text="${iterStat.index + 1}"></td> <!-- Display rank -->
-    <td th:text="${entry.key}"></td>
-    <td th:text="${entry.value}"></td>
-  </tr>
-  </tbody>
-</table>
-<a th:href="@{/blogs/dashboard}">Back to Dashboard</a>
+<nav th:replace="~{fragments/layout :: navbar('report')}"></nav>
+<main class="page" style="max-width:760px">
+  <div class="page-header">
+    <div>
+      <h1>Your top 5 words</h1>
+      <p>The words you use most across all your blogs (common words like "the" and "and" are ignored).</p>
+    </div>
+  </div>
+
+  <div class="card empty" th:if="${#maps.isEmpty(report)}">
+    <h3>Nothing to analyse yet</h3>
+    <p>Write some blogs to see your report.</p>
+    <a class="btn" th:href="@{/blogs/create}">Write a blog</a>
+  </div>
+
+  <div class="card" th:unless="${#maps.isEmpty(report)}"
+       th:with="max=${report.values().iterator().next()}">
+    <div class="bar-row" th:each="entry, it : ${report}">
+      <span class="bar-rank" th:text="${it.index + 1}">1</span>
+      <span class="bar-word" th:text="${entry.key}">word</span>
+      <div class="bar-track"><div class="bar-fill" th:style="'width:' + ${entry.value * 100 / max} + '%'"></div></div>
+      <span class="bar-count" th:text="${entry.value}">0</span>
+    </div>
+  </div>
+</main>
 </body>
 </html>

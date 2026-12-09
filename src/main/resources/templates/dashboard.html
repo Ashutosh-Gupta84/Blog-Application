@@ -1,178 +1,57 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org"
       xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Dashboard</title>
-  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
-  <style>
-    body {
-      font-family: 'Roboto', sans-serif;
-      background-color: #f0f4f8;
-      margin: 0;
-      padding: 0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 20px;
-    }
-    h1 {
-      font-size: 28px;
-      color: #2c3e50;
-      margin-bottom: 10px;
-    }
-    h2 {
-      font-size: 22px;
-      color: #1abc9c;
-      margin-bottom: 20px;
-    }
-    ul {
-      list-style: none;
-      padding: 0;
-      width: 100%;
-      max-width: 800px;
-    }
-    li {
-      background: #ffffff;
-      margin-bottom: 15px;
-      padding: 20px;
-      border-radius: 12px;
-      box-shadow: 0 6px 15px rgba(0, 0, 0, 0.1);
-      display: flex;
-      flex-direction: column;
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
-    }
-    li:hover {
-      transform: translateY(-5px);
-      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
-    }
-    li span {
-      font-size: 18px;
-      font-weight: 500;
-      color: #34495e;
-    }
-    .blog-body {
-      font-size: 16px;
-      color: #7f8c8d;
-      margin-top: 8px;
-    }
-    .actions {
-      margin-top: 15px;
-      display: flex;
-      gap: 15px;
-    }
-    .actions a {
-      font-size: 14px;
-      color: #e74c3c;
-      text-decoration: none;
-      font-weight: 500;
-      transition: color 0.2s ease;
-    }
-    .actions form {
-      margin: 0;
-    }
-    .actions button {
-      background: none;
-      border: none;
-      padding: 0;
-      font: inherit;
-      font-size: 14px;
-      font-weight: 500;
-      color: #e74c3c;
-      cursor: pointer;
-    }
-    .actions button:hover {
-      color: #c0392b;
-      text-decoration: underline;
-    }
-    .flash {
-      background: #e8f8f5;
-      color: #16a085;
-      padding: 10px 20px;
-      border-radius: 8px;
-      margin-bottom: 15px;
-    }
-    .empty {
-      color: #7f8c8d;
-    }
-    .links form {
-      display: inline;
-    }
-    .links button {
-      margin: 10px 10px 0;
-      padding: 12px 20px;
-      background-color: #95a5a6;
-      color: white;
-      border: none;
-      border-radius: 8px;
-      font-size: 16px;
-      font-weight: 500;
-      cursor: pointer;
-    }
-    .actions a:hover {
-      color: #c0392b;
-      text-decoration: underline;
-    }
-    .links {
-      margin-top: 30px;
-    }
-    .links a {
-      display: inline-block;
-      margin: 10px 10px 0;
-      padding: 12px 20px;
-      background-color: #1abc9c;
-      color: white;
-      text-decoration: none;
-      border-radius: 8px;
-      font-size: 16px;
-      font-weight: 500;
-      transition: background-color 0.3s ease, transform 0.2s ease;
-    }
-    .links a:hover {
-      background-color: #16a085;
-      transform: translateY(-3px);
-    }
-    @media (max-width: 768px) {
-      ul {
-        padding: 0 15px;
-      }
-      li {
-        padding: 15px;
-      }
-      .links a {
-        font-size: 14px;
-        padding: 10px 15px;
-      }
-    }
-  </style>
-</head>
+<head th:replace="~{fragments/layout :: head('Dashboard')}"></head>
 <body>
-<h1>Welcome, <span th:text="${username}">user</span></h1>
-<h2>Your Blogs</h2>
-<div class="flash" th:if="${message}" th:text="${message}">Saved.</div>
-<p class="empty" th:if="${#lists.isEmpty(blogs)}">You haven't written any blogs yet.</p>
-<ul>
-  <li th:each="blog : ${blogs}">
-    <span th:text="${blog.title}">Sample Blog Title</span>
-    <div class="blog-body" th:text="${blog.body}">Sample blog content goes here...</div>
-    <div class="actions">
-      <a th:href="@{/blogs/{id}/edit(id=${blog.id})}">[Update]</a>
-      <form th:action="@{/blogs/{id}/delete(id=${blog.id})}" method="post"
-            onsubmit="return confirm('Delete this blog?');">
-        <button type="submit">[Delete]</button>
-      </form>
+<nav th:replace="~{fragments/layout :: navbar('dashboard')}"></nav>
+<main class="page">
+  <div class="page-header">
+    <div>
+      <h1>Welcome, <span th:text="${username}">user</span></h1>
+      <p>Here are all the blogs you've written.</p>
     </div>
-  </li>
-</ul>
+    <a class="btn" th:href="@{/blogs/create}">+ New blog</a>
+  </div>
 
-<div class="links">
-  <a th:href="@{/blogs/create}">Create New Blog</a>
-  <a th:href="@{/report}">Generate Report</a>
-  <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin}">Admin Panel</a>
-  <form th:action="@{/logout}" method="post">
-    <button type="submit">Logout</button>
-  </form>
-</div>
+  <div class="alert alert-success" th:if="${message}" th:text="${message}">Saved.</div>
+
+  <div class="stats">
+    <div class="card stat">
+      <div class="stat-label">Blogs written</div>
+      <div class="stat-value" th:text="${#lists.size(blogs)}">0</div>
+    </div>
+    <div class="card stat">
+      <div class="stat-label">Account role</div>
+      <div class="stat-value">
+        <span sec:authorize="hasRole('ADMIN')">Admin</span>
+        <span sec:authorize="!hasRole('ADMIN')">Writer</span>
+      </div>
+    </div>
+    <div class="card stat">
+      <div class="stat-label">Insights</div>
+      <div class="stat-value" style="font-size:16px;margin-top:10px"><a th:href="@{/report}">View word report &rarr;</a></div>
+    </div>
+  </div>
+
+  <div class="card empty" th:if="${#lists.isEmpty(blogs)}">
+    <h3>No blogs yet</h3>
+    <p>Write your first post to get started.</p>
+    <a class="btn" th:href="@{/blogs/create}">Write a blog</a>
+  </div>
+
+  <div class="blog-grid">
+    <article class="card blog-card" th:each="blog : ${blogs}">
+      <h3 th:text="${blog.title}">Sample Blog Title</h3>
+      <p th:text="${blog.body}">Sample blog content goes here...</p>
+      <div class="card-actions">
+        <a class="btn btn-ghost btn-sm" th:href="@{/blogs/{id}/edit(id=${blog.id})}">Edit</a>
+        <form class="inline" th:action="@{/blogs/{id}/delete(id=${blog.id})}" method="post"
+              onsubmit="return confirm('Delete this blog?');">
+          <button type="submit" class="btn btn-danger-ghost btn-sm">Delete</button>
+        </form>
+      </div>
+    </article>
+  </div>
+</main>
 </body>
 </html>

@@ -1,91 +1,45 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.w3.org/1999/xhtml">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Signup</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background-color: #f0f0f0;
-            text-align: center;
-            margin: 0;
-            padding: 0;
-        }
-        .container {
-            max-width: 400px;
-            margin: 50px auto;
-            background: #fff;
-            padding: 20px;
-            border-radius: 8px;
-            box-shadow: 0 0 20px rgba(0,0,0,0.1);
-        }
-        h1 {
-            color: #333;
-        }
-        label {
-            display: block;
-            margin-bottom: 8px;
-            text-align: left;
-        }
-        input[type="text"],
-        input[type="password"] {
-            width: calc(100% - 20px);
-            padding: 10px;
-            margin-bottom: 15px;
-            border: 1px solid #ccc;
-            border-radius: 4px;
-            font-size: 16px;
-        }
-        button[type="submit"] {
-            background-color: #4CAF50;
-            color: white;
-            padding: 12px 20px;
-            border: none;
-            border-radius: 4px;
-            cursor: pointer;
-            font-size: 16px;
-        }
-        button[type="submit"]:hover {
-            background-color: #45a049;
-        }
-        .message {
-            margin-top: 10px;
-            font-size: 14px;
-        }
-        .message.success {
-            color: green;
-        }
-        .message.error {
-            color: red;
-        }
-    </style>
-</head>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Sign up')}"></head>
 <body>
-<div class="container">
-    <h1>Signup</h1>
-    <form th:action="@{/auth/signup}" method="post">
-        <label for="username">Username:</label>
-        <input type="text" id="username" name="username" placeholder="Enter your username" th:value="${username}" required><br>
+<div class="auth-wrap">
+  <aside class="auth-side">
+    <span class="brand-mark">B</span>
+    <h2>Start writing in under a minute.</h2>
+    <p>Create a free account to publish blogs and see which words you use most.</p>
+    <ul>
+      <li>Personal dashboard for all your posts</li>
+      <li>Edit and delete anytime</li>
+      <li>Word-frequency insights</li>
+    </ul>
+  </aside>
+  <main class="auth-main">
+    <div class="auth-card">
+      <h1>Create your account</h1>
+      <p class="sub">It only takes a few seconds</p>
 
-        <label for="password">Password:</label>
-        <input type="password" id="password" name="password" placeholder="At least 6 characters" minlength="6" required><br>
+      <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+      <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
 
-        <label for="confirm-password">Confirm Password:</label>
-        <input type="password" id="confirm-password" name="confirm-password" placeholder="Confirm your password" required><br>
+      <form th:action="@{/auth/signup}" method="post">
+        <div class="form-group">
+          <label for="username">Username</label>
+          <input type="text" id="username" name="username" placeholder="Choose a username" th:value="${username}" required autofocus>
+        </div>
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input type="password" id="password" name="password" placeholder="At least 6 characters" minlength="6" required>
+        </div>
+        <div class="form-group">
+          <label for="confirm-password">Confirm password</label>
+          <input type="password" id="confirm-password" name="confirm-password" placeholder="Repeat your password" required>
+        </div>
+        <button type="submit" class="btn btn-block">Create account</button>
+      </form>
 
-        <button type="submit">Signup</button>
-    </form>
-
-    <!-- Success and Error Messages -->
-    <div th:if="${success}" class="message success">
-        <p th:text="${success}"></p>
+      <p class="auth-foot">Already have an account? <a th:href="@{/auth/login}">Log in</a></p>
     </div>
-    <div th:if="${error}" class="message error">
-        <p th:text="${error}"></p>
-    </div>
-
-    <p>Already have an account? <a th:href="@{/auth/login}">Login here</a></p>
+  </main>
 </div>
 </body>
 </html>

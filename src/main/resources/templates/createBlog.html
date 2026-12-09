@@ -1,79 +1,30 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Create Blog</title>
-  <style>
-    body {
-      font-family: Arial, sans-serif;
-      background-color: #f7f9fc;
-      margin: 0;
-      padding: 0;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      height: 100vh;
-    }
-    .container {
-      width: 400px;
-      background: #fff;
-      padding: 30px;
-      border-radius: 10px;
-      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
-    }
-    h1 {
-      font-size: 24px;
-      color: #333;
-      text-align: center;
-      margin-bottom: 20px;
-    }
-    label {
-      display: block;
-      font-size: 14px;
-      margin-bottom: 5px;
-      color: #555;
-    }
-    input[type="text"],
-    textarea {
-      width: 100%;
-      padding: 10px;
-      margin-bottom: 15px;
-      border: 1px solid #ddd;
-      border-radius: 5px;
-      font-size: 14px;
-    }
-    textarea {
-      resize: none;
-    }
-    button[type="submit"] {
-      width: 100%;
-      padding: 12px;
-      background-color: #4CAF50;
-      color: white;
-      font-size: 16px;
-      border: none;
-      border-radius: 5px;
-      cursor: pointer;
-    }
-    button[type="submit"]:hover {
-      background-color: #45a049;
-    }
-  </style>
-</head>
+<head th:replace="~{fragments/layout :: head('New blog')}"></head>
 <body>
-<div class="container">
-  <h1>Create a New Blog</h1>
-  <form th:action="@{/blogs/create}" method="post">
-    <label for="title">Title:</label>
-    <input type="text" id="title" name="title" placeholder="Enter blog title" maxlength="255" required>
-
-    <label for="body">Body:</label>
-    <textarea id="body" name="body" rows="6" placeholder="Write your blog content here..." maxlength="5000" required></textarea>
-
-    <button type="submit">Create Blog</button>
+<nav th:replace="~{fragments/layout :: navbar('create')}"></nav>
+<main class="page" style="max-width:760px">
+  <div class="page-header">
+    <div>
+      <h1>Write a new blog</h1>
+      <p>Give it a clear title and share your thoughts.</p>
+    </div>
+  </div>
+  <form class="card" th:action="@{/blogs/create}" method="post">
+    <div class="form-group">
+      <label for="title">Title</label>
+      <input type="text" id="title" name="title" placeholder="e.g. Getting started with Spring Boot" maxlength="255" required autofocus>
+    </div>
+    <div class="form-group">
+      <label for="body">Content</label>
+      <textarea id="body" name="body" placeholder="Write your blog content here..." maxlength="5000" required></textarea>
+      <div class="hint">Up to 5,000 characters.</div>
+    </div>
+    <div class="form-actions">
+      <a class="btn btn-ghost" th:href="@{/blogs/dashboard}">Cancel</a>
+      <button type="submit" class="btn">Publish blog</button>
+    </div>
   </form>
-  <p style="text-align:center"><a th:href="@{/blogs/dashboard}">Cancel</a></p>
-</div>
+</main>
 </body>
 </html>

@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:fragment="head(title)">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title th:text="${title} + ' · BlogApp'">BlogApp</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<nav class="navbar" th:fragment="navbar(active)">
+  <div class="navbar-inner">
+    <a class="brand" th:href="@{/blogs/dashboard}"><span class="brand-mark">B</span>BlogApp</a>
+    <div class="nav-links">
+      <a th:href="@{/blogs/dashboard}" th:classappend="${active == 'dashboard'} ? 'active'">Dashboard</a>
+      <a th:href="@{/blogs/create}" th:classappend="${active == 'create'} ? 'active'">New blog</a>
+      <a th:href="@{/report}" th:classappend="${active == 'report'} ? 'active'">Word report</a>
+      <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin}" th:classappend="${active == 'admin'} ? 'active'">Admin</a>
+    </div>
+    <div class="nav-user">
+      <span>Signed in as <strong sec:authentication="name">user</strong></span>
+      <form th:action="@{/logout}" method="post">
+        <button type="submit" class="btn btn-ghost btn-sm">Log out</button>
+      </form>
+    </div>
+  </div>
+</nav>
+</body>
+</html>
