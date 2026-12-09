@@ -16,6 +16,16 @@ top 5 words they use most often.
 - **CSRF protection** on every form.
 - **Integration tests** (MockMvc with an in-memory H2 database) for login, password hashing, ownership rules, CSRF and admin access.
 
+## Screenshots
+
+| Dashboard | Admin panel |
+|---|---|
+| ![Dashboard](docs/screenshots/dashboard.png) | ![Admin panel](docs/screenshots/admin.png) |
+
+| Login | Word report |
+|---|---|
+| ![Login](docs/screenshots/login.png) | ![Report](docs/screenshots/report.png) |
+
 ## Tech stack
 
 | Layer | Technology |
