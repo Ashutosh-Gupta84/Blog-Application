@@ -2,68 +2,93 @@
 
 [![CI](https://github.com/Ashutosh-Gupta84/Blog-Application/actions/workflows/ci.yml/badge.svg)](https://github.com/Ashutosh-Gupta84/Blog-Application/actions/workflows/ci.yml)
 
-A blog management web app built with **Spring Boot, Spring Security, Thymeleaf and MySQL**.
-Users sign up, log in, and manage their own blogs. Each user also gets a report of the
-top 5 words they use most often.
+A blogging platform built with **Spring Boot 4, Java 21, Spring Security, Thymeleaf and MySQL**.
+Users sign up, write and manage their own posts, explore and search everyone's posts, and discuss them
+in comments. Each user also gets a report of the top 5 words they use most often. It ships with Docker
+and a one-click demo deployment.
 
 ## Features
 
 - **Sign up and log in.** Passwords are hashed with BCrypt. Login and logout use Spring Security sessions.
 - **Personal dashboard** that lists only your own blogs, newest first.
 - **Create, edit and delete** blogs. You can only change blogs you wrote.
+- **Explore feed** of everyone's blogs, **searchable** by title, text or author and **paginated** (9 per page).
+- **Comments** on every post. The comment's author, the post's author and admins can delete a comment.
+- **Publish dates** on posts and comments.
 - **Word-frequency report** of your top 5 words, shown as a bar chart (common words like "the" are filtered out).
 - **Role-based access**: `USER` and `ADMIN` roles. Admins get an admin panel listing every blog and user, and can remove any blog for moderation.
 - **Clean, responsive UI** with a shared stylesheet and Thymeleaf layout fragments.
 - **CSRF protection** on every form.
-- **Integration tests** (MockMvc with an in-memory H2 database) for login, password hashing, ownership rules, CSRF and admin access.
+- **24 integration tests** (MockMvc with an in-memory H2 database) for login, password hashing, ownership rules,
+  CSRF, admin access, search, paging and comment permissions.
+- **Demo mode** with sample users, posts and comments (no MySQL needed), **Docker** image and Docker Compose setup,
+  and a health endpoint at `/actuator/health`.
 
 ## Screenshots
 
-| Login | Dashboard |
+| Explore | Post with comments |
 |---|---|
-| ![Login](docs/screenshots/login.png) | ![Dashboard](docs/screenshots/dashboard.png) |
+| ![Explore](docs/screenshots/explore.png) | ![Post with comments](docs/screenshots/post.png) |
+
+| Search | Dashboard |
+|---|---|
+| ![Search](docs/screenshots/search.png) | ![Dashboard](docs/screenshots/dashboard.png) |
 
 | Write a blog | Word report |
 |---|---|
 | ![New blog](docs/screenshots/create.png) | ![Word report](docs/screenshots/report.png) |
 
-| Admin panel | Sign up |
+| Admin panel | Login |
 |---|---|
-| ![Admin panel](docs/screenshots/admin.png) | ![Sign up](docs/screenshots/signup.png) |
+| ![Admin panel](docs/screenshots/admin.png) | ![Login](docs/screenshots/login.png) |
 
 ## Tech stack
 
 | Layer | Technology |
 |---|---|
-| Backend | Java 17, Spring Boot 3, Spring Security, Spring Data JPA |
-| Views | Thymeleaf |
-| Database | MySQL |
-| Build | Maven (wrapper included) |
+| Backend | Java 21, Spring Boot 4, Spring Security 7, Spring Data JPA (Hibernate) |
+| Views | Thymeleaf, custom CSS |
+| Database | MySQL (H2 for tests and the demo) |
+| Build and CI | Maven (wrapper included), GitHub Actions |
+| Deployment | Docker, Render |
 
 ## Running locally
 
-**Prerequisites:** Java 17 or newer, and MySQL running on `localhost:3306`.
+### Quick start (no database setup)
 
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/Ashutosh-Gupta84/Blog-Application.git
-   cd Blog-Application
-   ```
-2. Create the database. The tables are created automatically on first run:
+```bash
+git clone https://github.com/Ashutosh-Gupta84/Blog-Application.git
+cd Blog-Application
+SPRING_PROFILES_ACTIVE=demo ./mvnw spring-boot:run
+```
+
+Open http://localhost:8081 and log in as `demo` / `demo12345` (writer) or `admin` / `admin12345` (admin).
+
+### With Docker (app + MySQL)
+
+```bash
+DB_PASSWORD=choose-a-password docker compose up --build
+```
+
+### With your own MySQL
+
+**Prerequisites:** Java 21 and MySQL running on `localhost:3306`.
+
+1. Create the database. The tables are created automatically on first run:
    ```sql
    CREATE DATABASE blogd;
    ```
-3. Provide your database credentials as environment variables. They are not stored in the code:
+2. Provide your database credentials as environment variables. They are not stored in the code:
    ```bash
    export DB_USERNAME=root          # optional, defaults to root
    export DB_PASSWORD=your-password
    export ADMIN_USERNAMES=yourname  # optional: these usernames get the ADMIN role
    ```
-4. Start the app:
+3. Start the app:
    ```bash
    ./mvnw spring-boot:run
    ```
-5. Open http://localhost:8081/auth/signup, create an account, then log in.
+4. Open http://localhost:8081/auth/signup, create an account, then log in.
 
 ## Pages
 
@@ -72,7 +97,12 @@ top 5 words they use most often.
 | `/auth/signup` | GET / POST | Sign-up form |
 | `/auth/login` | GET / POST | Login form (POST is handled by Spring Security) |
 | `/logout` | POST | Log out |
+| `/` | GET | Redirects to Explore |
 | `/blogs/dashboard` | GET | Your blogs |
+| `/blogs/explore?q=&page=` | GET | Everyone's blogs, with search and paging |
+| `/blogs/{id}` | GET | Read a blog and its comments |
+| `/blogs/{id}/comments` | POST | Add a comment |
+| `/blogs/{id}/comments/{commentId}/delete` | POST | Delete a comment (comment author, blog author or admin) |
 | `/blogs/create` | GET / POST | Write a new blog |
 | `/blogs/{id}/edit` | GET | Edit form (owner only) |
 | `/blogs/{id}/update` | POST | Save changes (owner only) |
@@ -81,7 +111,7 @@ top 5 words they use most often.
 | `/admin` | GET | Admin panel: all blogs and users (ADMIN only) |
 | `/admin/blogs/{id}/delete` | POST | Remove any blog (ADMIN only) |
 
-Every page except sign-up and login requires you to be logged in.
+Every page except sign-up, login and `/actuator/health` requires you to be logged in.
 
 ## Tests
 
@@ -93,13 +123,18 @@ Every page except sign-up and login requires you to be logged in.
 
 ```
 src/main/java/com/ashutosh/BlogApp
-├── config/        SecurityConfig (login, BCrypt, roles), AdminBootstrap
-├── controllers/   Auth, Blog, Report and Admin controllers
+├── config/        SecurityConfig (login, BCrypt, roles), AdminBootstrap, DemoDataLoader
+├── controllers/   Home, Auth, Blog, Report and Admin controllers
 ├── dto/           BlogRequest form object
-├── entity/        User, Blog (JPA entities)
-├── repository/    Spring Data repositories
-└── service/       Business logic (auth, blogs, report)
+├── entity/        User, Blog, Comment (JPA entities)
+├── repository/    Spring Data repositories (search and paging queries)
+└── service/       Business logic (auth, blogs, comments, report)
 ```
+
+## Deploy
+
+[`render.yaml`](render.yaml) deploys the Docker image to [Render](https://render.com) in demo mode:
+**New > Blueprint**, pick this repository, and apply. The demo data resets on every restart.
 
 > **Upgrading from an older version?** Earlier versions stored passwords in plain text.
 > Those accounts can't log in any more. Sign up again, or clear the `users` table.
