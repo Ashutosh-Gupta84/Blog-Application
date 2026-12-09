@@ -1,0 +1,8 @@
+# Deploy on Render (render.com): New > Blueprint > pick this repo.
+# Runs the demo profile: in-memory H2 with sample users, blogs and comments, reset on every restart.
+services:
+  - type: web
+    name: blog-app
+    runtime: docker
+    plan: free
+    healthCheckPath: /actuator/health

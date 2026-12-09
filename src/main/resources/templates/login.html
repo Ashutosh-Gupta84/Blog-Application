@@ -5,11 +5,12 @@
 <div class="auth-wrap">
   <aside class="auth-side">
     <span class="brand-mark">B</span>
-    <h2>Write, manage and analyse your blogs.</h2>
-    <p>A Spring Boot blogging platform with secure accounts and personal word analytics.</p>
+    <h2>Write, share and discuss.</h2>
+    <p>A Spring Boot blogging platform with secure accounts, comments and word analytics.</p>
     <ul>
-      <li>BCrypt-hashed passwords and CSRF protection</li>
-      <li>Only you can edit or delete your posts</li>
+      <li>Explore and search everyone's posts</li>
+      <li>Comment and join the conversation</li>
+      <li>BCrypt passwords, CSRF protection and owner-only editing</li>
       <li>Top-words report across everything you write</li>
     </ul>
   </aside>
@@ -18,6 +19,9 @@
       <h1>Welcome back</h1>
       <p class="sub">Log in to your account</p>
 
+      <div th:if="${@environment.getProperty('app.demo') == 'true'}" class="alert alert-info">
+        <strong>Demo accounts</strong><br>Writer: <code>demo</code> / <code>demo12345</code><br>Admin: <code>admin</code> / <code>admin12345</code>
+      </div>
       <div th:if="${param.success}" class="alert alert-success">Account created. Please log in.</div>
       <div th:if="${param.error}" class="alert alert-error">Invalid username or password.</div>
       <div th:if="${param.logout}" class="alert alert-info">You have been logged out.</div>

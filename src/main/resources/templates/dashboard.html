@@ -41,9 +41,13 @@
 
   <div class="blog-grid">
     <article class="card blog-card" th:each="blog : ${blogs}">
-      <h3 th:text="${blog.title}">Sample Blog Title</h3>
-      <p th:text="${blog.body}">Sample blog content goes here...</p>
+      <div class="post-meta" th:if="${blog.createdAt != null}">
+        <span class="muted" th:text="${#temporals.format(blog.createdAt, 'd MMM yyyy')}">1 Jan 2026</span>
+      </div>
+      <h3><a class="title-link" th:href="@{/blogs/{id}(id=${blog.id})}" th:text="${blog.title}">Sample Blog Title</a></h3>
+      <p th:text="${#strings.abbreviate(blog.body, 220)}">Sample blog content goes here...</p>
       <div class="card-actions">
+        <a class="btn btn-ghost btn-sm" th:href="@{/blogs/{id}(id=${blog.id})}">View</a>
         <a class="btn btn-ghost btn-sm" th:href="@{/blogs/{id}/edit(id=${blog.id})}">Edit</a>
         <form class="inline" th:action="@{/blogs/{id}/delete(id=${blog.id})}" method="post"
               onsubmit="return confirm('Delete this blog?');">

@@ -1,7 +1,11 @@
 package com.ashutosh.BlogApp.controllers;
 
 import com.ashutosh.BlogApp.dto.BlogRequest;
+import com.ashutosh.BlogApp.entity.Blog;
 import com.ashutosh.BlogApp.service.BlogService;
+import com.ashutosh.BlogApp.service.CommentService;
+import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -14,9 +18,45 @@ import java.security.Principal;
 public class BlogController {
 
     private final BlogService blogService;
+    private final CommentService commentService;
 
-    public BlogController(BlogService blogService) {
+    public BlogController(BlogService blogService, CommentService commentService) {
         this.blogService = blogService;
+        this.commentService = commentService;
+    }
+
+    @GetMapping("/explore")
+    public String explore(@RequestParam(defaultValue = "") String q, @RequestParam(defaultValue = "0") int page,
+                          Model model) {
+        Page<Blog> blogs = blogService.explore(q, page);
+        model.addAttribute("blogs", blogs);
+        model.addAttribute("q", q.trim());
+        model.addAttribute("commentCounts", commentService.countFor(blogs.map(Blog::getId).getContent()));
+        return "explore";
+    }
+
+    @GetMapping("/{id}")
+    public String viewBlog(@PathVariable Long id, Model model, Principal principal) {
+        model.addAttribute("blog", blogService.getBlog(id));
+        model.addAttribute("comments", commentService.getComments(id));
+        model.addAttribute("username", principal.getName());
+        return "blog";
+    }
+
+    @PostMapping("/{id}/comments")
+    public String addComment(@PathVariable Long id, @RequestParam String body, Principal principal,
+                             RedirectAttributes redirectAttributes) {
+        commentService.addComment(id, body, principal.getName());
+        redirectAttributes.addFlashAttribute("message", "Comment posted.");
+        return "redirect:/blogs/" + id + "#comments";
+    }
+
+    @PostMapping("/{id}/comments/{commentId}/delete")
+    public String deleteComment(@PathVariable Long id, @PathVariable Long commentId, Principal principal,
+                                HttpServletRequest request, RedirectAttributes redirectAttributes) {
+        commentService.deleteComment(id, commentId, principal.getName(), request.isUserInRole("ADMIN"));
+        redirectAttributes.addFlashAttribute("message", "Comment deleted.");
+        return "redirect:/blogs/" + id + "#comments";
     }
 
     @GetMapping("/dashboard")

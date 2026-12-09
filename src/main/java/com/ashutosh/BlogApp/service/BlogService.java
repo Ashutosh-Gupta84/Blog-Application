@@ -4,9 +4,14 @@ import com.ashutosh.BlogApp.dto.BlogRequest;
 import com.ashutosh.BlogApp.entity.Blog;
 import com.ashutosh.BlogApp.entity.User;
 import com.ashutosh.BlogApp.repository.BlogRepository;
+import com.ashutosh.BlogApp.repository.CommentRepository;
 import com.ashutosh.BlogApp.repository.UserRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
@@ -15,13 +20,29 @@ import java.util.List;
 public class BlogService {
 
     private static final int MAX_BODY_LENGTH = 5000;
+    static final int EXPLORE_PAGE_SIZE = 9;
 
     private final BlogRepository blogRepository;
     private final UserRepository userRepository;
+    private final CommentRepository commentRepository;
 
-    public BlogService(BlogRepository blogRepository, UserRepository userRepository) {
+    public BlogService(BlogRepository blogRepository, UserRepository userRepository, CommentRepository commentRepository) {
         this.blogRepository = blogRepository;
         this.userRepository = userRepository;
+        this.commentRepository = commentRepository;
+    }
+
+    /** Everyone's blogs, newest first, optionally filtered by a search text. */
+    public Page<Blog> explore(String query, int page) {
+        PageRequest pageable = PageRequest.of(Math.max(page, 0), EXPLORE_PAGE_SIZE, Sort.by(Sort.Direction.DESC, "id"));
+        String q = query == null ? "" : query.trim();
+        return q.isEmpty() ? blogRepository.findAll(pageable) : blogRepository.search(q, pageable);
+    }
+
+    /** Any signed-in user can read any blog. */
+    public Blog getBlog(Long id) {
+        return blogRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Blog not found"));
     }
 
     /** Blogs written by the given user, newest first. */
@@ -35,9 +56,11 @@ public class BlogService {
     }
 
     /** Admins can remove any blog, for moderation. */
+    @Transactional
     public void deleteAnyBlog(Long id) {
         Blog blog = blogRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Blog not found"));
+        commentRepository.deleteAll(commentRepository.findByBlogIdOrderByCreatedAtAscIdAsc(blog.getId()));
         blogRepository.delete(blog);
     }
 
@@ -72,8 +95,11 @@ public class BlogService {
         blogRepository.save(blog);
     }
 
+    @Transactional
     public void deleteBlog(Long id, String username) {
-        blogRepository.delete(getOwnedBlog(id, username));
+        Blog blog = getOwnedBlog(id, username);
+        commentRepository.deleteAll(commentRepository.findByBlogIdOrderByCreatedAtAscIdAsc(blog.getId()));
+        blogRepository.delete(blog);
     }
 
     private static String requireText(String value, String field, int maxLength) {

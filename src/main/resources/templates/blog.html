@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head(${blog.title})}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('explore')}"></nav>
+<main class="page page-narrow">
+  <a class="back-link" th:href="@{/blogs/explore}">&larr; All blogs</a>
+
+  <div class="alert alert-success" th:if="${message}" th:text="${message}">Saved.</div>
+
+  <article class="card post">
+    <div class="post-meta">
+      <span class="avatar" th:text="${#strings.toUpperCase(#strings.substring(blog.user.username, 0, 1))}">A</span>
+      <span><strong th:text="${blog.user.username}">author</strong>
+        <span th:if="${blog.createdAt != null}"> · <span th:text="${#temporals.format(blog.createdAt, 'd MMM yyyy, h:mm a')}">date</span></span></span>
+    </div>
+    <h1 th:text="${blog.title}">Title</h1>
+    <div class="post-body" th:text="${blog.body}">Body</div>
+    <div class="card-actions" th:if="${blog.user.username == username}">
+      <a class="btn btn-ghost btn-sm" th:href="@{/blogs/{id}/edit(id=${blog.id})}">Edit</a>
+      <form class="inline" th:action="@{/blogs/{id}/delete(id=${blog.id})}" method="post"
+            onsubmit="return confirm('Delete this blog?');">
+        <button type="submit" class="btn btn-danger-ghost btn-sm">Delete</button>
+      </form>
+    </div>
+  </article>
+
+  <section class="card comments" id="comments">
+    <h2 class="section-title">Comments (<span th:text="${#lists.size(comments)}">0</span>)</h2>
+
+    <p class="muted" th:if="${#lists.isEmpty(comments)}">No comments yet. Start the conversation.</p>
+
+    <div class="comment" th:each="c : ${comments}">
+      <span class="avatar avatar-sm" th:text="${#strings.toUpperCase(#strings.substring(c.author.username, 0, 1))}">A</span>
+      <div class="comment-main">
+        <div class="comment-head">
+          <strong th:text="${c.author.username}">user</strong>
+          <span class="badge USER" th:if="${c.author.username == blog.user.username}">Author</span>
+          <span class="muted" th:text="${#temporals.format(c.createdAt, 'd MMM yyyy, h:mm a')}">date</span>
+          <form class="inline comment-delete" method="post"
+                th:if="${c.author.username == username or blog.user.username == username}"
+                th:action="@{/blogs/{id}/comments/{cid}/delete(id=${blog.id}, cid=${c.id})}"
+                onsubmit="return confirm('Delete this comment?');">
+            <button type="submit" class="link-danger">Delete</button>
+          </form>
+          <form class="inline comment-delete" method="post" sec:authorize="hasRole('ADMIN')"
+                th:unless="${c.author.username == username or blog.user.username == username}"
+                th:action="@{/blogs/{id}/comments/{cid}/delete(id=${blog.id}, cid=${c.id})}"
+                onsubmit="return confirm('Remove this comment?');">
+            <button type="submit" class="link-danger">Remove</button>
+          </form>
+        </div>
+        <p th:text="${c.body}">Comment</p>
+      </div>
+    </div>
+
+    <form class="comment-form" th:action="@{/blogs/{id}/comments(id=${blog.id})}" method="post">
+      <label for="body">Add a comment</label>
+      <textarea id="body" name="body" rows="3" maxlength="1000" required placeholder="Share your thoughts"></textarea>
+      <div class="form-actions"><button type="submit" class="btn">Post comment</button></div>
+    </form>
+  </section>
+</main>
+</body>
+</html>

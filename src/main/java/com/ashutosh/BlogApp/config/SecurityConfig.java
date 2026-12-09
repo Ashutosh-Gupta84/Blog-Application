@@ -21,7 +21,7 @@ public class SecurityConfig {
         http
                 // CSRF protection stays enabled; Thymeleaf th:action forms include the token automatically.
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/auth/**", "/css/**", "/js/**", "/images/**", "/error").permitAll()
+                        .requestMatchers("/auth/**", "/css/**", "/js/**", "/images/**", "/error", "/actuator/health").permitAll()
                         .requestMatchers("/admin/**").hasRole("ADMIN")
                         .anyRequest().authenticated()
                 )

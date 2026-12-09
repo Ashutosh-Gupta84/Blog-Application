@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Explore')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('explore')}"></nav>
+<main class="page">
+  <div class="page-header">
+    <div>
+      <h1>Explore</h1>
+      <p>Read what everyone is writing, and join the conversation.</p>
+    </div>
+  </div>
+
+  <form class="search-bar" th:action="@{/blogs/explore}" method="get" role="search">
+    <input type="search" name="q" th:value="${q}" placeholder="Search by title, text or author" aria-label="Search blogs">
+    <button type="submit" class="btn">Search</button>
+    <a th:if="${!#strings.isEmpty(q)}" class="btn btn-ghost" th:href="@{/blogs/explore}">Clear</a>
+  </form>
+
+  <p class="result-meta" th:if="${!#strings.isEmpty(q)}">
+    <span th:text="${blogs.totalElements}">0</span> result<span th:if="${blogs.totalElements != 1}">s</span>
+    for “<strong th:text="${q}">query</strong>”
+  </p>
+
+  <div class="card empty" th:if="${blogs.empty}">
+    <h3 th:text="${#strings.isEmpty(q)} ? 'No blogs yet' : 'Nothing matches your search'">No blogs yet</h3>
+    <p th:text="${#strings.isEmpty(q)} ? 'Be the first to write one.' : 'Try a different word.'">Be the first to write one.</p>
+    <a class="btn" th:href="@{/blogs/create}">Write a blog</a>
+  </div>
+
+  <div class="blog-grid explore-grid">
+    <article class="card blog-card" th:each="blog : ${blogs.content}">
+      <div class="post-meta">
+        <span class="avatar" th:text="${#strings.toUpperCase(#strings.substring(blog.user.username, 0, 1))}">A</span>
+        <span><strong th:text="${blog.user.username}">author</strong>
+          <span th:if="${blog.createdAt != null}"> · <span th:text="${#temporals.format(blog.createdAt, 'd MMM yyyy')}">1 Jan 2026</span></span></span>
+      </div>
+      <h3><a class="title-link" th:href="@{/blogs/{id}(id=${blog.id})}" th:text="${blog.title}">Title</a></h3>
+      <p th:text="${#strings.abbreviate(blog.body, 180)}">Excerpt…</p>
+      <div class="card-foot">
+        <span class="muted">💬 <span th:text="${commentCounts.getOrDefault(blog.id, 0L)}">0</span></span>
+        <a class="btn btn-ghost btn-sm" th:href="@{/blogs/{id}(id=${blog.id})}">Read &rarr;</a>
+      </div>
+    </article>
+  </div>
+
+  <nav class="pager" th:if="${blogs.totalPages > 1}" aria-label="Pages">
+    <a class="btn btn-ghost btn-sm" th:if="${blogs.hasPrevious()}"
+       th:href="@{/blogs/explore(q=${q}, page=${blogs.number - 1})}">&larr; Newer</a>
+    <span class="muted">Page <span th:text="${blogs.number + 1}">1</span> of <span th:text="${blogs.totalPages}">1</span></span>
+    <a class="btn btn-ghost btn-sm" th:if="${blogs.hasNext()}"
+       th:href="@{/blogs/explore(q=${q}, page=${blogs.number + 1})}">Older &rarr;</a>
+  </nav>
+</main>
+</body>
+</html>
