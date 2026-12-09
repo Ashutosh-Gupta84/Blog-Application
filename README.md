@@ -11,20 +11,25 @@ top 5 words they use most often.
 - **Sign up and log in.** Passwords are hashed with BCrypt. Login and logout use Spring Security sessions.
 - **Personal dashboard** that lists only your own blogs, newest first.
 - **Create, edit and delete** blogs. You can only change blogs you wrote.
-- **Word-frequency report** of the top 5 words across your blogs.
+- **Word-frequency report** of your top 5 words, shown as a bar chart (common words like "the" are filtered out).
 - **Role-based access**: `USER` and `ADMIN` roles. Admins get an admin panel listing every blog and user, and can remove any blog for moderation.
+- **Clean, responsive UI** with a shared stylesheet and Thymeleaf layout fragments.
 - **CSRF protection** on every form.
 - **Integration tests** (MockMvc with an in-memory H2 database) for login, password hashing, ownership rules, CSRF and admin access.
 
 ## Screenshots
 
-| Dashboard | Admin panel |
+| Login | Dashboard |
 |---|---|
-| ![Dashboard](docs/screenshots/dashboard.png) | ![Admin panel](docs/screenshots/admin.png) |
+| ![Login](docs/screenshots/login.png) | ![Dashboard](docs/screenshots/dashboard.png) |
 
-| Login | Word report |
+| Write a blog | Word report |
 |---|---|
-| ![Login](docs/screenshots/login.png) | ![Report](docs/screenshots/report.png) |
+| ![New blog](docs/screenshots/create.png) | ![Word report](docs/screenshots/report.png) |
+
+| Admin panel | Sign up |
+|---|---|
+| ![Admin panel](docs/screenshots/admin.png) | ![Sign up](docs/screenshots/signup.png) |
 
 ## Tech stack
 
