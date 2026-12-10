@@ -8,9 +8,10 @@ Log in as `demo` / `demo12345` (writer) or `admin` / `admin12345` (admin).
 _Free hosting: the first visit after a quiet spell can take about a minute while the app wakes up. Demo data resets on restart._
 
 A blogging platform built with **Spring Boot 4, Java 25, Spring Security, Thymeleaf and MySQL**.
-Users sign up, write and manage their own posts, explore and search everyone's posts, and discuss them
-in comments. Each user also gets a report of the top 5 words they use most often. It ships with Docker
-and a one-click demo deployment.
+Users write posts in **Markdown** (rendered safely, raw HTML is escaped), **like** and comment on posts,
+explore and search everyone's posts, and get a report of the words they use most. A read-only
+**JSON API** serves the same posts. Admins moderate posts and comments. It ships with Docker, 39 tests,
+an 80% coverage gate in CI, and a live demo.
 
 ## Features
 
@@ -56,6 +57,7 @@ and a one-click demo deployment.
 |---|---|
 | Backend | Java 25, Spring Boot 4, Spring Security 7, Spring Data JPA (Hibernate) |
 | Views | Thymeleaf, custom CSS |
+| Markdown | commonmark-java (with autolinks), HTML escaped and links sanitised |
 | Database | MySQL (H2 for tests and the demo) |
 | Build and CI | Maven (wrapper included), GitHub Actions |
 | Deployment | Docker, Render |
