@@ -4,6 +4,8 @@ import com.ashutosh.BlogApp.dto.BlogRequest;
 import com.ashutosh.BlogApp.entity.Blog;
 import com.ashutosh.BlogApp.service.BlogService;
 import com.ashutosh.BlogApp.service.CommentService;
+import com.ashutosh.BlogApp.service.LikeService;
+import com.ashutosh.BlogApp.service.MarkdownService;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Controller;
@@ -12,17 +14,27 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.security.Principal;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 @Controller
 @RequestMapping("/blogs")
 public class BlogController {
 
+    static final int CARD_EXCERPT = 180;
+
     private final BlogService blogService;
     private final CommentService commentService;
+    private final LikeService likeService;
+    private final MarkdownService markdown;
 
-    public BlogController(BlogService blogService, CommentService commentService) {
+    public BlogController(BlogService blogService, CommentService commentService, LikeService likeService,
+                          MarkdownService markdown) {
         this.blogService = blogService;
         this.commentService = commentService;
+        this.likeService = likeService;
+        this.markdown = markdown;
     }
 
     @GetMapping("/explore")
@@ -31,16 +43,32 @@ public class BlogController {
         Page<Blog> blogs = blogService.explore(q, page);
         model.addAttribute("blogs", blogs);
         model.addAttribute("q", q.trim());
-        model.addAttribute("commentCounts", commentService.countFor(blogs.map(Blog::getId).getContent()));
+        List<Long> ids = blogs.map(Blog::getId).getContent();
+        model.addAttribute("commentCounts", commentService.countFor(ids));
+        model.addAttribute("likeCounts", likeService.countFor(ids));
+        Map<Long, String> excerpts = new HashMap<>();
+        blogs.forEach(b -> excerpts.put(b.getId(), markdown.excerpt(b.getBody(), CARD_EXCERPT)));
+        model.addAttribute("excerpts", excerpts);
         return "explore";
     }
 
     @GetMapping("/{id}")
     public String viewBlog(@PathVariable Long id, Model model, Principal principal) {
-        model.addAttribute("blog", blogService.getBlog(id));
+        Blog blog = blogService.getBlog(id);
+        model.addAttribute("blog", blog);
+        model.addAttribute("bodyHtml", markdown.toHtml(blog.getBody()));
         model.addAttribute("comments", commentService.getComments(id));
+        model.addAttribute("likeCount", likeService.count(id));
+        model.addAttribute("liked", likeService.likedBy(id, principal.getName()));
         model.addAttribute("username", principal.getName());
         return "blog";
+    }
+
+    // Like or unlike. A POST, so it's protected by CSRF like every other change.
+    @PostMapping("/{id}/like")
+    public String toggleLike(@PathVariable Long id, Principal principal) {
+        likeService.toggle(id, principal.getName());
+        return "redirect:/blogs/" + id + "#like";
     }
 
     @PostMapping("/{id}/comments")

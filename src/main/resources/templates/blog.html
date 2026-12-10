@@ -16,7 +16,18 @@
         <span th:if="${blog.createdAt != null}"> · <span th:text="${#temporals.format(blog.createdAt, 'd MMM yyyy, h:mm a')}">date</span></span></span>
     </div>
     <h1 th:text="${blog.title}">Title</h1>
-    <div class="post-body" th:text="${blog.body}">Body</div>
+    <!-- Rendered from Markdown on the server; any HTML typed into the post is escaped. -->
+    <div class="post-body markdown" th:utext="${bodyHtml}">Body</div>
+    <div class="post-actions" id="like">
+      <form class="inline" th:action="@{/blogs/{id}/like(id=${blog.id})}" method="post">
+        <button type="submit" class="like-btn" th:classappend="${liked} ? 'liked'"
+                th:attr="aria-pressed=${liked}" th:title="${liked} ? 'Unlike' : 'Like'">
+          <span aria-hidden="true" th:text="${liked} ? '♥' : '♡'">♡</span>
+          <span th:text="${likeCount}">0</span>
+          <span class="sr-only" th:text="${likeCount == 1} ? 'like' : 'likes'">likes</span>
+        </button>
+      </form>
+    </div>
     <div class="card-actions" th:if="${blog.user.username == username}">
       <a class="btn btn-ghost btn-sm" th:href="@{/blogs/{id}/edit(id=${blog.id})}">Edit</a>
       <form class="inline" th:action="@{/blogs/{id}/delete(id=${blog.id})}" method="post"

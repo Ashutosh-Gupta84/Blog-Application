@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/Ashutosh-Gupta84/Blog-Application/actions/workflows/ci.yml/badge.svg)](https://github.com/Ashutosh-Gupta84/Blog-Application/actions/workflows/ci.yml)
 
-A blogging platform built with **Spring Boot 4, Java 21, Spring Security, Thymeleaf and MySQL**.
+A blogging platform built with **Spring Boot 4, Java 25, Spring Security, Thymeleaf and MySQL**.
 Users sign up, write and manage their own posts, explore and search everyone's posts, and discuss them
 in comments. Each user also gets a report of the top 5 words they use most often. It ships with Docker
 and a one-click demo deployment.
@@ -12,6 +12,9 @@ and a one-click demo deployment.
 - **Sign up and log in.** Passwords are hashed with BCrypt. Login and logout use Spring Security sessions.
 - **Personal dashboard** that lists only your own blogs, newest first.
 - **Create, edit and delete** blogs. You can only change blogs you wrote.
+- **Markdown posts**: headings, lists, links, bold and code blocks, rendered safely (raw HTML is escaped, links get `rel="nofollow"`).
+- **Likes**: one like per reader per post, toggled with a button; like counts show on the Explore cards.
+- **Read-only JSON API** at `/api/posts` (search, paging, likes and comment counts) and `/api/posts/{id}` (Markdown and rendered HTML), secured with HTTP Basic.
 - **Explore feed** of everyone's blogs, **searchable** by title, text or author and **paginated** (9 per page).
 - **Comments** on every post. The comment's author, the post's author and admins can delete a comment.
 - **Publish dates** on posts and comments.
@@ -19,8 +22,8 @@ and a one-click demo deployment.
 - **Role-based access**: `USER` and `ADMIN` roles. Admins get an admin panel listing every blog and user, and can remove any blog for moderation.
 - **Clean, responsive UI** with a shared stylesheet and Thymeleaf layout fragments.
 - **CSRF protection** on every form.
-- **24 integration tests** (MockMvc with an in-memory H2 database) for login, password hashing, ownership rules,
-  CSRF, admin access, search, paging and comment permissions.
+- **37 tests** (MockMvc with an in-memory H2 database) for login, password hashing, ownership rules,
+  CSRF, admin access, search, paging, comment permissions, Markdown rendering, likes and the JSON API.
 - **Demo mode** with sample users, posts and comments (no MySQL needed), **Docker** image and Docker Compose setup,
   and a health endpoint at `/actuator/health`.
 
@@ -46,7 +49,7 @@ and a one-click demo deployment.
 
 | Layer | Technology |
 |---|---|
-| Backend | Java 21, Spring Boot 4, Spring Security 7, Spring Data JPA (Hibernate) |
+| Backend | Java 25, Spring Boot 4, Spring Security 7, Spring Data JPA (Hibernate) |
 | Views | Thymeleaf, custom CSS |
 | Database | MySQL (H2 for tests and the demo) |
 | Build and CI | Maven (wrapper included), GitHub Actions |
@@ -72,7 +75,7 @@ DB_PASSWORD=choose-a-password docker compose up --build
 
 ### With your own MySQL
 
-**Prerequisites:** Java 21 and MySQL running on `localhost:3306`.
+**Prerequisites:** Java 25 and MySQL running on `localhost:3306`.
 
 1. Create the database. The tables are created automatically on first run:
    ```sql
@@ -101,6 +104,7 @@ DB_PASSWORD=choose-a-password docker compose up --build
 | `/blogs/dashboard` | GET | Your blogs |
 | `/blogs/explore?q=&page=` | GET | Everyone's blogs, with search and paging |
 | `/blogs/{id}` | GET | Read a blog and its comments |
+| `/blogs/{id}/like` | POST | Like or unlike a post |
 | `/blogs/{id}/comments` | POST | Add a comment |
 | `/blogs/{id}/comments/{commentId}/delete` | POST | Delete a comment (comment author, blog author or admin) |
 | `/blogs/create` | GET / POST | Write a new blog |
@@ -112,6 +116,20 @@ DB_PASSWORD=choose-a-password docker compose up --build
 | `/admin/blogs/{id}/delete` | POST | Remove any blog (ADMIN only) |
 
 Every page except sign-up, login and `/actuator/health` requires you to be logged in.
+
+## JSON API
+
+Read-only, with HTTP Basic auth (any registered user):
+
+```bash
+curl -u demo:demo12345 "http://localhost:8081/api/posts?q=spring&page=0"
+curl -u demo:demo12345 http://localhost:8081/api/posts/1
+```
+
+| URL | Description |
+|---|---|
+| `GET /api/posts?q=&page=` | Paged post summaries: title, author, date, excerpt, likes, comments |
+| `GET /api/posts/{id}` | One post with its Markdown, rendered HTML, likes and comments |
 
 ## Tests
 

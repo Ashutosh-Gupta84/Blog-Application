@@ -1,7 +1,7 @@
 # Runs the app with MySQL: docker compose up --build  (then open http://localhost:8081)
 services:
   db:
-    image: mysql:8.4
+    image: mysql:9.7
     environment:
       MYSQL_DATABASE: blogd
       MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:-change-me}

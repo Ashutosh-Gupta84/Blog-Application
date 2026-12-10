@@ -5,6 +5,7 @@ import com.ashutosh.BlogApp.entity.Blog;
 import com.ashutosh.BlogApp.entity.User;
 import com.ashutosh.BlogApp.repository.BlogRepository;
 import com.ashutosh.BlogApp.repository.CommentRepository;
+import com.ashutosh.BlogApp.repository.PostLikeRepository;
 import com.ashutosh.BlogApp.repository.UserRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -25,11 +26,14 @@ public class BlogService {
     private final BlogRepository blogRepository;
     private final UserRepository userRepository;
     private final CommentRepository commentRepository;
+    private final PostLikeRepository likeRepository;
 
-    public BlogService(BlogRepository blogRepository, UserRepository userRepository, CommentRepository commentRepository) {
+    public BlogService(BlogRepository blogRepository, UserRepository userRepository, CommentRepository commentRepository,
+                       PostLikeRepository likeRepository) {
         this.blogRepository = blogRepository;
         this.userRepository = userRepository;
         this.commentRepository = commentRepository;
+        this.likeRepository = likeRepository;
     }
 
     /** Everyone's blogs, newest first, optionally filtered by a search text. */
@@ -61,6 +65,7 @@ public class BlogService {
         Blog blog = blogRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Blog not found"));
         commentRepository.deleteAll(commentRepository.findByBlogIdOrderByCreatedAtAscIdAsc(blog.getId()));
+        likeRepository.deleteAll(likeRepository.findByBlogId(blog.getId()));
         blogRepository.delete(blog);
     }
 
@@ -99,6 +104,7 @@ public class BlogService {
     public void deleteBlog(Long id, String username) {
         Blog blog = getOwnedBlog(id, username);
         commentRepository.deleteAll(commentRepository.findByBlogIdOrderByCreatedAtAscIdAsc(blog.getId()));
+        likeRepository.deleteAll(likeRepository.findByBlogId(blog.getId()));
         blogRepository.delete(blog);
     }
 

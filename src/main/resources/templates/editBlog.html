@@ -18,6 +18,7 @@
     <div class="form-group">
       <label for="body">Content</label>
       <textarea id="body" name="body" maxlength="5000" required th:text="${blog.body}">Sample blog content goes here...</textarea>
+      <p class="field-hint">Markdown works: <code>**bold**</code>, <code>*italic*</code>, <code># Heading</code>, <code>- list</code>, <code>`code`</code>, <code>[link](https://…)</code></p>
     </div>
     <div class="form-actions">
       <a class="btn btn-ghost" th:href="@{/blogs/dashboard}">Cancel</a>

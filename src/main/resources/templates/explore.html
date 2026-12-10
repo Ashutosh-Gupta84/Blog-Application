@@ -36,9 +36,12 @@
           <span th:if="${blog.createdAt != null}"> · <span th:text="${#temporals.format(blog.createdAt, 'd MMM yyyy')}">1 Jan 2026</span></span></span>
       </div>
       <h3><a class="title-link" th:href="@{/blogs/{id}(id=${blog.id})}" th:text="${blog.title}">Title</a></h3>
-      <p th:text="${#strings.abbreviate(blog.body, 180)}">Excerpt…</p>
+      <p th:text="${excerpts.get(blog.id)}">Excerpt…</p>
       <div class="card-foot">
-        <span class="muted">💬 <span th:text="${commentCounts.getOrDefault(blog.id, 0L)}">0</span></span>
+        <span class="muted card-stats">
+          <span title="Likes">♥ <span th:text="${likeCounts.getOrDefault(blog.id, 0L)}">0</span></span>
+          <span title="Comments">💬 <span th:text="${commentCounts.getOrDefault(blog.id, 0L)}">0</span></span>
+        </span>
         <a class="btn btn-ghost btn-sm" th:href="@{/blogs/{id}(id=${blog.id})}">Read &rarr;</a>
       </div>
     </article>
