@@ -74,7 +74,8 @@ class LikesAndApiTests {
     @Test
     @WithMockUser("bob")
     void likeNeedsTheCsrfToken() throws Exception {
-        mvc.perform(post("/blogs/{id}/like", post.getId())).andExpect(status().isForbidden());
+        mvc.perform(post("/blogs/{id}/like", post.getId()))
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl("/auth/login?expired=true"));
         assertThat(likeRepository.countByBlogId(post.getId())).isZero();
     }
 

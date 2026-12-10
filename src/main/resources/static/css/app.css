@@ -274,3 +274,9 @@ td.muted { color: var(--muted); }
 .explore-grid { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
 .comment-head .comment-delete { margin-left: auto; }
 .comment-form textarea { min-height: 110px; }
+
+/* Error page */
+.error-page { min-height: 100vh; text-align: center; }
+.error-page .brand { justify-content: center; margin-bottom: 28px; }
+.error-code { font-size: 56px; font-weight: 800; color: var(--muted); margin: 0; line-height: 1; }
+.error-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }

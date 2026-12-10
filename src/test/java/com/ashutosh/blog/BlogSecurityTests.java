@@ -101,7 +101,10 @@ class BlogSecurityTests {
     @Test
     @WithMockUser(username = "alice")
     void formsWithoutCsrfTokenAreRejected() throws Exception {
-        mvc.perform(post("/blogs/create").param("title", "x").param("body", "y")).andExpect(status().isForbidden());
+        long before = blogRepository.count();
+        mvc.perform(post("/blogs/create").param("title", "x").param("body", "y"))
+                .andExpect(redirectedUrl("/auth/login?expired=true"));
+        assertThat(blogRepository.count()).isEqualTo(before);
     }
 
     @Test
@@ -140,5 +143,21 @@ class BlogSecurityTests {
         Map<String, Long> report = reportService.getTopFrequentWords("alice");
         assertThat(report).containsEntry("cache", 2L).containsKey("queue")
                 .doesNotContainKeys("the", "and");
+    }
+
+    @Test
+    void staleLoginFormRedirectsToLoginWithMessage() throws Exception {
+        mvc.perform(post("/auth/login").param("username", "demo").param("password", "demo12345")
+                        .with(csrf().useInvalidToken()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/auth/login?expired=true"));
+    }
+
+    @Test
+    void loginPageShowsExpiredMessage() throws Exception {
+        mvc.perform(get("/auth/login").param("expired", "true"))
+                .andExpect(status().isOk())
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content()
+                        .string(org.hamcrest.Matchers.containsString("Your session expired")));
     }
 }

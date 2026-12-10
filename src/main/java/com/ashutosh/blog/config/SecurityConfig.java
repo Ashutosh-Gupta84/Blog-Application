@@ -14,6 +14,8 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.access.AccessDeniedHandler;
+import org.springframework.security.web.csrf.CsrfException;
 
 @Configuration
 @EnableWebSecurity
@@ -53,6 +55,9 @@ public class SecurityConfig {
                         .failureUrl("/auth/login?error=true")
                         .permitAll()
                 )
+                // A form whose CSRF token no longer matches (the session expired or the server restarted)
+                // goes back to the login page with a message, instead of a bare 403 error.
+                .exceptionHandling(ex -> ex.accessDeniedHandler(expiredFormHandler()))
                 .logout(logout -> logout
                         .logoutUrl("/logout")
                         .logoutSuccessUrl("/auth/login?logout=true")
@@ -61,6 +66,16 @@ public class SecurityConfig {
                         .permitAll()
                 );
         return http.build();
+    }
+
+    private AccessDeniedHandler expiredFormHandler() {
+        return (request, response, ex) -> {
+            if (ex instanceof CsrfException) {
+                response.sendRedirect(request.getContextPath() + "/auth/login?expired=true");
+            } else {
+                response.sendError(403);
+            }
+        };
     }
 
     @Bean

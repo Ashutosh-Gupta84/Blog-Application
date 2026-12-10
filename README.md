@@ -27,7 +27,7 @@ and a one-click demo deployment.
 - **Role-based access**: `USER` and `ADMIN` roles. Admins get an admin panel listing every blog and user, and can remove any blog for moderation.
 - **Clean, responsive UI** with a shared stylesheet and Thymeleaf layout fragments.
 - **CSRF protection** on every form.
-- **37 tests** (MockMvc with an in-memory H2 database) for login, password hashing, ownership rules,
+- **39 tests** (MockMvc with an in-memory H2 database) for login, password hashing, ownership rules,
   CSRF, admin access, search, paging, comment permissions, Markdown rendering, likes and the JSON API.
 - **Demo mode** with sample users, posts and comments (no MySQL needed), **Docker** image and Docker Compose setup,
   and a health endpoint at `/actuator/health`.

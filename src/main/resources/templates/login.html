@@ -25,6 +25,7 @@
       <div th:if="${param.success}" class="alert alert-success">Account created. Please log in.</div>
       <div th:if="${param.error}" class="alert alert-error">Invalid username or password.</div>
       <div th:if="${param.logout}" class="alert alert-info">You have been logged out.</div>
+      <div th:if="${param.expired}" class="alert alert-info">Your session expired, so that form couldn't be sent. Please log in again.</div>
 
       <form th:action="@{/auth/login}" method="post">
         <div class="form-group">
