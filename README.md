@@ -140,7 +140,7 @@ curl -u demo:demo12345 http://localhost:8081/api/posts/1
 ## Project structure
 
 ```
-src/main/java/com/ashutosh/BlogApp
+src/main/java/com/ashutosh/blog
 ├── config/        SecurityConfig (login, BCrypt, roles), AdminBootstrap, DemoDataLoader
 ├── controllers/   Home, Auth, Blog, Report and Admin controllers
 ├── dto/           BlogRequest form object
