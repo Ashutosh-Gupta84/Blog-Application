@@ -3,6 +3,10 @@
 [![CI](https://github.com/Ashutosh-Gupta84/Blog-Application/actions/workflows/ci.yml/badge.svg)](https://github.com/Ashutosh-Gupta84/Blog-Application/actions/workflows/ci.yml)
 [![Coverage](https://img.shields.io/badge/coverage-%E2%89%A580%25%20lines-brightgreen)](https://github.com/Ashutosh-Gupta84/Blog-Application/actions/workflows/ci.yml)
 
+**Live demo:** https://blog-app-wgdo.onrender.com  
+Log in as `demo` / `demo12345` (writer) or `admin` / `admin12345` (admin).  
+_Free hosting: the first visit after a quiet spell can take about a minute while the app wakes up. Demo data resets on restart._
+
 A blogging platform built with **Spring Boot 4, Java 25, Spring Security, Thymeleaf and MySQL**.
 Users sign up, write and manage their own posts, explore and search everyone's posts, and discuss them
 in comments. Each user also gets a report of the top 5 words they use most often. It ships with Docker

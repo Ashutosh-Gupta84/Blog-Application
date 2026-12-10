@@ -6,3 +6,6 @@ services:
     runtime: docker
     plan: free
     healthCheckPath: /actuator/health
+    envVars:
+      - key: TZ
+        value: Asia/Kolkata
