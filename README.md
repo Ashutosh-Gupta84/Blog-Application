@@ -1,6 +1,7 @@
 # Blog Application
 
 [![CI](https://github.com/Ashutosh-Gupta84/Blog-Application/actions/workflows/ci.yml/badge.svg)](https://github.com/Ashutosh-Gupta84/Blog-Application/actions/workflows/ci.yml)
+[![Coverage](https://img.shields.io/badge/coverage-%E2%89%A580%25%20lines-brightgreen)](https://github.com/Ashutosh-Gupta84/Blog-Application/actions/workflows/ci.yml)
 
 A blogging platform built with **Spring Boot 4, Java 25, Spring Security, Thymeleaf and MySQL**.
 Users sign up, write and manage their own posts, explore and search everyone's posts, and discuss them
@@ -135,6 +136,26 @@ curl -u demo:demo12345 http://localhost:8081/api/posts/1
 
 ```bash
 ./mvnw verify   # uses an in-memory H2 database, so no MySQL is needed
+```
+
+`verify` also writes a JaCoCo coverage report to `target/site/jacoco/index.html` and fails the build if line
+coverage drops below 80% (it is about 81% now). CI shows the numbers in the run summary.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    U[Browser] -->|form login, CSRF| W[Web security chain]
+    A[API client] -->|HTTP Basic| API[API security chain<br/>/api/**, read-only]
+    W --> MVC[BlogController, AdminController,<br/>AuthController, ReportController]
+    API --> PAC[PostApiController]
+    MVC --> V[Thymeleaf templates]
+    MVC --> S[BlogService, CommentService,<br/>LikeService, ReportService]
+    PAC --> S
+    MVC --> MD[MarkdownService<br/>commonmark, HTML escaped]
+    PAC --> MD
+    S --> R[(Spring Data JPA<br/>repositories)]
+    R --> DB[(MySQL)]
 ```
 
 ## Project structure

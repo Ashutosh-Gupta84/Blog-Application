@@ -17,5 +17,21 @@ jobs:
       - name: Build and run all tests
         # Tests use an in-memory H2 database, so no MySQL is needed.
         run: ./mvnw -B verify
+      - name: Coverage summary
+        if: always()
+        run: |
+          python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import csv
+          rows = list(csv.DictReader(open("target/site/jacoco/jacoco.csv")))
+          print("| Counter | Coverage |\n|---|---|")
+          for k in ("LINE", "BRANCH"):
+              m = sum(int(r[k + "_MISSED"]) for r in rows); c = sum(int(r[k + "_COVERED"]) for r in rows)
+              print(f"| {k.title()} | {100 * c / (m + c):.1f}% |")
+          PY
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: coverage-report
+          path: target/site/jacoco/
       - name: Build Docker image
         run: docker build -t blog-app .
