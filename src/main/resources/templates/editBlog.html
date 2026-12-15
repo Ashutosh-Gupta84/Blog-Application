@@ -10,14 +10,15 @@
       <p>Update the content of your post.</p>
     </div>
   </div>
-  <form class="card" th:action="@{/blogs/{id}/update(id=${blog.id})}" method="post">
+  <form class="card" th:action="@{/blogs/{id}/update(id=${blog.id})}" method="post" novalidate>
     <div class="form-group">
       <label>Title</label>
       <div class="readonly-title" th:text="${blog.title}">Sample Blog Title</div>
     </div>
     <div class="form-group">
       <label for="body">Content</label>
-      <textarea id="body" name="body" maxlength="5000" required th:text="${blog.body}">Sample blog content goes here...</textarea>
+      <textarea id="body" name="body" maxlength="5000" required th:classappend="${bodyError} ? 'invalid'" th:text="${draft != null ? draft : blog.body}">Sample blog content goes here...</textarea>
+      <p class="field-error" th:if="${bodyError}" th:text="${bodyError}">Body error</p>
       <p class="field-hint">Markdown works: <code>**bold**</code>, <code>*italic*</code>, <code># Heading</code>, <code>- list</code>, <code>`code`</code>, <code>[link](https://…)</code></p>
     </div>
     <div class="form-actions">

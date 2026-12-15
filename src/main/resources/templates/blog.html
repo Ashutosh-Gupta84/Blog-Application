@@ -66,9 +66,10 @@
       </div>
     </div>
 
-    <form class="comment-form" th:action="@{/blogs/{id}/comments(id=${blog.id})}" method="post">
+    <form class="comment-form" th:action="@{/blogs/{id}/comments(id=${blog.id})}" method="post" novalidate>
       <label for="body">Add a comment</label>
-      <textarea id="body" name="body" rows="3" maxlength="1000" required placeholder="Share your thoughts"></textarea>
+      <textarea id="body" name="body" rows="3" maxlength="1000" required placeholder="Share your thoughts" th:classappend="${commentError} ? 'invalid'" th:text="${commentDraft}"></textarea>
+      <p class="field-error" th:if="${commentError}" th:text="${commentError}">Comment error</p>
       <div class="form-actions"><button type="submit" class="btn">Post comment</button></div>
     </form>
   </section>

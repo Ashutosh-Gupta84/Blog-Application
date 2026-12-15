@@ -1,15 +1,21 @@
 package com.ashutosh.blog.controllers;
 
+import com.ashutosh.blog.dto.BlogBodyForm;
 import com.ashutosh.blog.dto.BlogRequest;
+import com.ashutosh.blog.dto.CommentForm;
 import com.ashutosh.blog.entity.Blog;
 import com.ashutosh.blog.service.BlogService;
 import com.ashutosh.blog.service.CommentService;
 import com.ashutosh.blog.service.LikeService;
 import com.ashutosh.blog.service.MarkdownService;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.Valid;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
@@ -21,6 +27,8 @@ import java.util.Map;
 @Controller
 @RequestMapping("/blogs")
 public class BlogController {
+
+    private static final Logger log = LoggerFactory.getLogger(BlogController.class);
 
     static final int CARD_EXCERPT = 180;
 
@@ -72,9 +80,16 @@ public class BlogController {
     }
 
     @PostMapping("/{id}/comments")
-    public String addComment(@PathVariable Long id, @RequestParam String body, Principal principal,
-                             RedirectAttributes redirectAttributes) {
-        commentService.addComment(id, body, principal.getName());
+    public String addComment(@PathVariable Long id, @Valid @ModelAttribute CommentForm commentForm, BindingResult result,
+                             Principal principal, RedirectAttributes redirectAttributes) {
+        if (result.hasErrors()) {
+            // Back to the post with the message and the text kept, instead of an error page.
+            redirectAttributes.addFlashAttribute("commentError", result.getFieldError("body").getDefaultMessage());
+            redirectAttributes.addFlashAttribute("commentDraft", commentForm.getBody());
+            return "redirect:/blogs/" + id + "#comments";
+        }
+        commentService.addComment(id, commentForm.getBody(), principal.getName());
+        log.info("comment.added blog={} user={}", id, principal.getName());
         redirectAttributes.addFlashAttribute("message", "Comment posted.");
         return "redirect:/blogs/" + id + "#comments";
     }
@@ -95,14 +110,19 @@ public class BlogController {
     }
 
     @GetMapping("/create")
-    public String showCreateBlogPage() {
+    public String showCreateBlogPage(Model model) {
+        model.addAttribute("blogRequest", new BlogRequest());
         return "createBlog";
     }
 
     @PostMapping("/create")
-    public String createBlog(@ModelAttribute BlogRequest blogRequest, Principal principal,
+    public String createBlog(@Valid @ModelAttribute BlogRequest blogRequest, BindingResult result, Principal principal,
                              RedirectAttributes redirectAttributes) {
-        blogService.createBlog(blogRequest, principal.getName());
+        if (result.hasErrors()) {
+            return "createBlog";
+        }
+        Blog created = blogService.createBlog(blogRequest, principal.getName());
+        log.info("blog.created id={} user={}", created.getId(), principal.getName());
         redirectAttributes.addFlashAttribute("message", "Blog created successfully!");
         return "redirect:/blogs/dashboard";
     }
@@ -114,9 +134,16 @@ public class BlogController {
     }
 
     @PostMapping("/{id}/update")
-    public String updateBlog(@PathVariable Long id, @RequestParam String body, Principal principal,
-                             RedirectAttributes redirectAttributes) {
-        blogService.updateBlog(id, body, principal.getName());
+    public String updateBlog(@PathVariable Long id, @Valid @ModelAttribute BlogBodyForm form, BindingResult result,
+                             Principal principal, Model model, RedirectAttributes redirectAttributes) {
+        if (result.hasErrors()) {
+            model.addAttribute("blog", blogService.getOwnedBlog(id, principal.getName()));
+            model.addAttribute("draft", form.getBody());
+            model.addAttribute("bodyError", result.getFieldError("body").getDefaultMessage());
+            return "editBlog";
+        }
+        blogService.updateBlog(id, form.getBody(), principal.getName());
+        log.info("blog.updated id={} user={}", id, principal.getName());
         redirectAttributes.addFlashAttribute("message", "Blog updated.");
         return "redirect:/blogs/dashboard";
     }
@@ -126,6 +153,7 @@ public class BlogController {
     public String deleteBlog(@PathVariable Long id, Principal principal,
                              RedirectAttributes redirectAttributes) {
         blogService.deleteBlog(id, principal.getName());
+        log.info("blog.deleted id={} user={}", id, principal.getName());
         redirectAttributes.addFlashAttribute("message", "Blog deleted.");
         return "redirect:/blogs/dashboard";
     }

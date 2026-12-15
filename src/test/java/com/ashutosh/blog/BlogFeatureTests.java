@@ -114,7 +114,9 @@ class BlogFeatureTests {
     void emptyCommentsAreRejected() throws Exception {
         Blog blog = blogOf("alice", "Post", "Body");
         mvc.perform(post("/blogs/{id}/comments", blog.getId()).param("body", "   ").with(csrf()))
-                .andExpect(status().isBadRequest());
+                .andExpect(status().is3xxRedirection())
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash()
+                        .attribute("commentError", "A comment can't be empty."));
         assertThat(commentRepository.count()).isZero();
     }
 

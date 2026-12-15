@@ -10,7 +10,7 @@ _Free hosting: the first visit after a quiet spell can take about a minute while
 A blogging platform built with **Spring Boot 4, Java 25, Spring Security, Thymeleaf and MySQL**.
 Users write posts in **Markdown** (rendered safely, raw HTML is escaped), **like** and comment on posts,
 explore and search everyone's posts, and get a report of the words they use most. A read-only
-**JSON API** serves the same posts. Admins moderate posts and comments. It ships with Docker, 39 tests,
+**JSON API** serves the same posts. Admins moderate posts and comments. It ships with Docker, 42 tests,
 an 80% coverage gate in CI, and a live demo.
 
 ## Features
@@ -27,9 +27,13 @@ an 80% coverage gate in CI, and a live demo.
 - **Word-frequency report** of your top 5 words, shown as a bar chart (common words like "the" are filtered out).
 - **Role-based access**: `USER` and `ADMIN` roles. Admins get an admin panel listing every blog and user, and can remove any blog for moderation.
 - **Clean, responsive UI** with a shared stylesheet and Thymeleaf layout fragments.
-- **CSRF protection** on every form.
-- **39 tests** (MockMvc with an in-memory H2 database) for login, password hashing, ownership rules,
-  CSRF, admin access, search, paging, comment permissions, Markdown rendering, likes and the JSON API.
+- **Form validation** with Bean Validation (`@Valid`, `@NotBlank`, `@Size`): an invalid post, edit or comment
+  comes back with your text kept and a message next to the field, never an error page.
+- **CSRF protection** on every form. A form left open while the server restarted returns you to the login
+  page with a "session expired" message.
+- **Activity log** of created, edited and deleted posts and new comments.
+- **42 tests** (MockMvc with an in-memory H2 database) for login, password hashing, ownership rules,
+  CSRF, admin access, search, paging, comment permissions, form validation, Markdown rendering, likes and the JSON API.
 - **Demo mode** with sample users, posts and comments (no MySQL needed), **Docker** image and Docker Compose setup,
   and a health endpoint at `/actuator/health`.
 
@@ -55,7 +59,7 @@ an 80% coverage gate in CI, and a live demo.
 
 | Layer | Technology |
 |---|---|
-| Backend | Java 25, Spring Boot 4, Spring Security 7, Spring Data JPA (Hibernate) |
+| Backend | Java 25, Spring Boot 4, Spring Security 7, Spring Data JPA (Hibernate), Bean Validation |
 | Views | Thymeleaf, custom CSS |
 | Markdown | commonmark-java (with autolinks), HTML escaped and links sanitised |
 | Database | MySQL (H2 for tests and the demo) |

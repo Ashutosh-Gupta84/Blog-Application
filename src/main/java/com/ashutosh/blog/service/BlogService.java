@@ -83,7 +83,7 @@ public class BlogService {
         return blog;
     }
 
-    public void createBlog(BlogRequest request, String username) {
+    public Blog createBlog(BlogRequest request, String username) {
         User user = userRepository.findByUsername(username)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Unknown user"));
 
@@ -91,7 +91,7 @@ public class BlogService {
         blog.setTitle(requireText(request.getTitle(), "Title", 255));
         blog.setBody(requireText(request.getBody(), "Body", MAX_BODY_LENGTH));
         blog.setUser(user);
-        blogRepository.save(blog);
+        return blogRepository.save(blog);
     }
 
     public void updateBlog(Long id, String body, String username) {

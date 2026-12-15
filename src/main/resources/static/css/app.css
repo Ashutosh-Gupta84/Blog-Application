@@ -280,3 +280,7 @@ td.muted { color: var(--muted); }
 .error-page .brand { justify-content: center; margin-bottom: 28px; }
 .error-code { font-size: 56px; font-weight: 800; color: var(--muted); margin: 0; line-height: 1; }
 .error-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+
+/* Form validation */
+.field-error { color: #991b1b; font-size: 13px; margin: 6px 0 0; }
+input.invalid, textarea.invalid { border-color: var(--danger); box-shadow: 0 0 0 3px var(--danger-soft); }
