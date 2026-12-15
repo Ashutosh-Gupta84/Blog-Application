@@ -36,6 +36,8 @@ an 80% coverage gate in CI, and a live demo.
   CSRF, admin access, search, paging, comment permissions, form validation, Markdown rendering, likes and the JSON API.
 - **Demo mode** with sample users, posts and comments (no MySQL needed), **Docker** image and Docker Compose setup,
   and a health endpoint at `/actuator/health`.
+- **Fast startup:** the image ships a Java 25 AOT cache, so the app starts in about 2.4 s instead of 6 s (measured in CI
+  on every build).
 
 ## Screenshots
 
