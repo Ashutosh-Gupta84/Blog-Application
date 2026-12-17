@@ -5,7 +5,7 @@
 
 **Live demo:** https://blog-app-wgdo.onrender.com  
 Log in as `demo` / `demo12345` (writer) or `admin` / `admin12345` (admin).  
-_Free hosting: the first visit after a quiet spell can take about a minute while the app wakes up. Demo data resets on restart._
+_Free hosting: the first visit after a quiet spell can take a few minutes while the app wakes up. Demo data resets on restart._
 
 A blogging platform built with **Spring Boot 4, Java 25, Spring Security, Thymeleaf and MySQL**.
 Users write posts in **Markdown** (rendered safely, raw HTML is escaped), **like** and comment on posts,
